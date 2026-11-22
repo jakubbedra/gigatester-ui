@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { SoundService } from '../../service/sound.service';
 import { StreakService } from '../../service/streak.service';
+import { GraphCollectionService } from '../../service/graph-collection.service';
+import { GraphSummary } from '../../service/graph.service';
 import {
   GraphEdgeView,
   GraphHyperedgeView,
@@ -22,7 +24,26 @@ const HUB_RADIUS = 6;
   styleUrls: ['./graph-game-play.component.css']
 })
 export class GraphGamePlayComponent implements OnInit {
-  readonly vertexRadius = VERTEX_RADIUS;
+  get vertexRadius(): number {
+    return VERTEX_RADIUS;
+  }
+
+  get onImage(): boolean {
+    return !!this.session?.imageUrl;
+  }
+
+  get viewBox(): string {
+    return '0 0 1400 800';
+  }
+
+  /** Width of the box a label is drawn in. */
+  get labelWidth(): number {
+    return this.vertexRadius * (this.onImage ? 8 : 5.2);
+  }
+
+  get labelFontSize(): number | null {
+    return null;
+  }
   readonly hubRadius = HUB_RADIUS;
 
   sessionId!: string;
@@ -36,6 +57,8 @@ export class GraphGamePlayComponent implements OnInit {
   feedback: { vertexId: string; correct: boolean } | null = null;
 
   constructor(private route: ActivatedRoute, private graphSessionService: GraphSessionService, private translate: TranslateService,
+    private router: Router,
+    private collectionService: GraphCollectionService,
     public sound: SoundService,
     private streakService: StreakService
   ) {}
@@ -52,9 +75,42 @@ export class GraphGamePlayComponent implements OnInit {
     }
   }
 
+  // ── Collection: a run of several graphs, one after another ──
+  collectionId: string | null = null;
+  step = 0;
+  collectionGraphs: GraphSummary[] = [];
+  startingNext = false;
+
   ngOnInit() {
-    this.sessionId = this.route.snapshot.paramMap.get('id')!;
-    this.load();
+    // The same page is reused when moving to the next graph of a collection, so follow the route instead of reading it once.
+    this.route.paramMap.subscribe(params => {
+      this.sessionId = params.get('id')!;
+      const q = this.route.snapshot.queryParamMap;
+      this.collectionId = q.get('collection');
+      this.step = Number(q.get('step') ?? 0) || 0;
+      this.session = null;
+      this.loadError = null;
+      this.selectedBlankId = null;
+      this.guessText = '';
+      this.feedback = null;
+      this.chosenIndex = null;
+      this.draggedIndex = null;
+      this.startingNext = false;
+      this.load();
+      if (this.collectionId && this.collectionGraphs.length === 0) {
+        this.collectionService.play(this.collectionId).subscribe({ next: c => this.collectionGraphs = c.graphs, error: () => {} });
+      }
+    });
+  }
+
+  startNext() {
+    const next = this.collectionGraphs[this.step + 1];
+    if (!next || !this.session || this.startingNext) return;
+    this.startingNext = true;
+    this.graphSessionService.startSession(next.id, this.session.difficulty, this.session.mode).subscribe({
+      next: s => this.router.navigate(['/graphs/sessions', s.id], { queryParams: { collection: this.collectionId, step: this.step + 1 } }),
+      error: () => { this.startingNext = false; }
+    });
   }
 
   private load() {

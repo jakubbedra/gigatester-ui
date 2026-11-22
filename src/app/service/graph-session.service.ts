@@ -46,6 +46,10 @@ export interface GraphSessionResponse {
   edgeStyle: 'straight' | 'curved';
   mode: GraphPlayMode;
   bank: string[];
+  /** Image-labelling activity: the picture behind the pins and its pixel size. */
+  imageUrl?: string | null;
+  imageWidth?: number | null;
+  imageHeight?: number | null;
 }
 
 export interface GraphAnswerResponse {

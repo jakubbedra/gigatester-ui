@@ -26,6 +26,7 @@ import { CalendarComponent } from './calendar/calendar.component';
 import { TodoListComponent } from './todos/todo-list/todo-list.component';
 import { FeatureFlagsComponent } from './admin/feature-flags/feature-flags.component';
 import { FeatureFlagGuard } from './guard/feature-flag.guard';
+import { GraphCollectionsComponent } from './admin/graph-collections/graph-collections.component';
 import { JoinGroupComponent } from './calendar/join-group/join-group.component';
 import { UserProfileComponent } from './user-profile/user-profile.component';
 import { GraphLabComponent } from './admin/graph-lab/graph-lab.component';
@@ -64,6 +65,7 @@ const routes: Routes = [
   { path: 'admin/crosswords/:id/edit', component: CrosswordEditComponent, canActivate: [AuthGuard, ModeratorGuard] },
   { path: 'admin/users', component: UsersListComponent, canActivate: [AuthGuard, AdminGuard] },
   { path: 'admin/roles', component: RolesListComponent, canActivate: [AuthGuard, AdminGuard] },
+  { path: 'admin/graph-collections', component: GraphCollectionsComponent, canActivate: [AuthGuard, ModeratorGuard] },
   { path: 'admin/graph-lab', component: GraphLabComponent, canActivate: [AuthGuard, ModeratorGuard] },
   { path: 'articles/:id', component: ArticleViewComponent, canActivate: [AuthGuard] },
   { path: 'admin/articles', component: ArticleListComponent, canActivate: [AuthGuard, ModeratorGuard] },

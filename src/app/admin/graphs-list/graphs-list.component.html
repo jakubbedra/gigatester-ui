@@ -1,14 +1,17 @@
 <div class="page">
   <div class="page-header">
     <h1 class="page-title">{{ 'GRAPHS_LIST.TITLE' | translate }}</h1>
-    <button class="btn-add" *ngIf="canWrite" (click)="openNew()">+ {{ 'GRAPHS_LIST.NEW_GRAPH' | translate }}</button>
+    <div class="header-buttons" *ngIf="canWrite">
+      <button class="btn-add" (click)="openNew()">+ {{ 'GRAPHS_LIST.NEW_GRAPH' | translate }}</button>
+      <button class="btn-add" (click)="openCollections()">🗂️ {{ 'GRAPHS_LIST.COLLECTIONS' | translate }}</button>
+    </div>
   </div>
 
   <div class="grid" *ngIf="graphs.length > 0; else empty">
     <div class="card" *ngFor="let g of graphs" (click)="edit(g.id)">
 
       <div class="card-header">
-        <div class="card-icon">🕸️</div>
+        <div class="card-icon">{{ g.image ? '🖼️' : '🕸️' }}</div>
         <div class="card-name">{{ g.name || ('GRAPH_GAME.UNNAMED' | translate) }}</div>
         <div class="context-wrapper" (click)="stopPropagation($event)">
           <button class="ctx-btn" (click)="toggleMenu($event, g.id)">···</button>

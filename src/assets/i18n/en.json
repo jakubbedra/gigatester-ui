@@ -28,7 +28,8 @@
     "NO_RESULTS": "No results.",
     "ARTICLES": "Articles",
     "TODOS": "To-do",
-    "FEATURE_FLAGS": "Feature flags"
+    "FEATURE_FLAGS": "Feature flags",
+    "GRAPH_COLLECTIONS": "Graph collections"
   },
   "LOGIN": {
     "SIGN_IN": "Sign in",
@@ -39,7 +40,9 @@
     "PASSWORD_PLACEHOLDER": "Enter password",
     "CONFIRM_PASSWORD": "Confirm password",
     "CONFIRM_PASSWORD_PLACEHOLDER": "Repeat password",
-    "PLEASE_WAIT": "Please wait…"
+    "PLEASE_WAIT": "Please wait…",
+    "SESSION_EXPIRED_TITLE": "Your session has expired",
+    "SESSION_EXPIRED_TEXT": "Please sign in again to continue. You will come back to the page you were on."
   },
   "RESET_PASSWORD": {
     "TITLE": "Reset Password",
@@ -791,7 +794,14 @@
     "ERR_NAME_REQUIRED": "Give the graph a name first.",
     "ERR_SAVE_FAILED": "Save failed.",
     "ERR_LOAD_FAILED": "Could not load that graph.",
-    "ERR_IMPORT_FAILED": "Could not read that file — is it a graph exported from this page?"
+    "ERR_IMPORT_FAILED": "Could not read that file — is it a graph exported from this page?",
+    "BACKGROUND_IMAGE": "Background image",
+    "UPLOAD_IMAGE": "Upload image",
+    "REPLACE_IMAGE": "Replace image",
+    "REMOVE_IMAGE": "Remove image",
+    "UPLOADING": "Uploading…",
+    "ERR_UPLOAD": "Could not upload the image.",
+    "IMAGE_HINT": "Optional picture behind the graph (max 8 MB). Place vertices on it to label parts of a diagram."
   },
   "GRAPH_GAME": {
     "TITLE": "Graphle",
@@ -833,13 +843,22 @@
     "BANK_EMPTY": "All labels placed!",
     "DRAG_HINT": "Drag a label onto a blank vertex (or tap a label, then tap a vertex).",
     "WRONG_DROP": "That label doesn’t belong there.",
-    "SOUND": "Sound effects on/off"
+    "SOUND": "Sound effects on/off",
+    "IMAGE_TITLE": "Label the image",
+    "SOURCE_GRAPH": "Single graph",
+    "SOURCE_COLLECTION": "Collection",
+    "CHOOSE_COLLECTION": "Choose a collection",
+    "GRAPHS_COUNT": "graphs",
+    "COLLECTION_STEP": "Graph {{current}} of {{total}}",
+    "NEXT_GRAPH": "Next graph",
+    "COLLECTION_DONE": "Collection finished"
   },
   "GRAPHS_LIST": {
     "TITLE": "Graphs",
     "NEW_GRAPH": "New Graph",
     "PLAY": "Play",
-    "EMPTY": "No graphs yet. Create one to get started."
+    "EMPTY": "No graphs yet. Create one to get started.",
+    "COLLECTIONS": "Collections"
   },
   "EXAM": {
     "STARTS_AT": "Test will start at",
@@ -951,7 +970,19 @@
     "TO_CLOSE": "to close",
     "NEEDS_INPUT_TITLE": "Your program is waiting for input",
     "NEEDS_INPUT_TEXT": "It called input() but there was nothing to read. Type the values (one per line) into the stdin box below and run again.",
-    "RUN_ERROR_TITLE": "Your program stopped with an error"
+    "RUN_ERROR_TITLE": "Your program stopped with an error",
+    "ALLOW_SUBMIT": "Allow students to submit",
+    "ALLOW_SUBMIT_OFF_HINT": "The Submit button is hidden for students: they can write and run code, but nothing is graded.",
+    "PROBLEM_SUBMITTED": "Submitted. This code can no longer be edited.",
+    "CONFIRM_TITLE": "Submit this solution?",
+    "CONFIRM_TEXT": "After you submit, the code for this problem cannot be edited anymore.",
+    "CONFIRM_CANCEL": "Keep editing",
+    "CONFIRM_OK": "Submit",
+    "LOCKED_CODE_LABEL": "Fixed code (read-only for students)",
+    "LOCKED_CODE_HINT": "Optional. Students see this code but cannot change it. It is joined with their code when they run it, e.g. it reads the input and calls a function the student has to write.",
+    "LOCKED_FIRST": "Put the fixed code before the student's code (default: after it)",
+    "LOCKED_CODE": "Fixed code (read-only)",
+    "YOUR_CODE": "Your code"
   },
   "ARTICLES": {
     "TITLE": "Articles",
@@ -1015,5 +1046,24 @@
     "OFF": "off",
     "EMPTY": "There are no feature flags.",
     "ERROR": "Could not change the flag."
+  },
+  "GRAPH_COLLECTIONS": {
+    "TITLE": "Graph collections",
+    "HINT": "A collection is a set of graphs played one after another in Graphle. Players only get the graphs they already have access to.",
+    "NEW": "New collection",
+    "EDIT": "Edit collection",
+    "EMPTY": "No collections yet.",
+    "GRAPHS": "graphs",
+    "NAME": "Name",
+    "NAME_PLACEHOLDER": "e.g. Cell biology",
+    "PLAY_ORDER": "Graphs (play order)",
+    "NO_GRAPHS": "No graphs added yet.",
+    "PICK": "Choose a graph…",
+    "ADD": "Add",
+    "CANCEL": "Cancel",
+    "SAVE": "Save",
+    "NEED_NAME": "Give the collection a name.",
+    "ERR_SAVE": "Could not save the collection.",
+    "CONFIRM_DELETE": "Delete this collection? The graphs themselves are kept."
   }
 }

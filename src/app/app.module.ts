@@ -59,6 +59,7 @@ import { ArticleViewComponent } from './articles/article-view/article-view.compo
 import { ArticleRefsComponent } from './articles/article-refs/article-refs.component';
 import { TodoListComponent } from './todos/todo-list/todo-list.component';
 import { FeatureFlagsComponent } from './admin/feature-flags/feature-flags.component';
+import { GraphCollectionsComponent } from './admin/graph-collections/graph-collections.component';
 import { ArticleEditComponent } from './articles/article-edit/article-edit.component';
 import { ArticleListComponent } from './articles/article-list/article-list.component';
 import { ArticleHtmlPipe } from './pipes/article-html.pipe';
@@ -115,6 +116,7 @@ import { GraphGamePlayComponent } from './graph-game/graph-game-play/graph-game-
     ArticleRefsComponent,
     TodoListComponent,
     FeatureFlagsComponent,
+    GraphCollectionsComponent,
     ArticleEditComponent,
     ArticleListComponent,
     ArticleHtmlPipe,

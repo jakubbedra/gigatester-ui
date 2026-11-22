@@ -22,6 +22,7 @@ import { PinService, PinnedEntityType } from '../service/pin.service';
 import { QuestionReportService } from '../service/question-report.service';
 import { CommentNotificationService } from '../service/comment-notification.service';
 import { CalendarService } from '../service/calendar.service';
+import { Easter2137Service } from '../service/easter-2137.service';
 
 interface Item {
   name: string;
@@ -105,6 +106,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     private questionReportService: QuestionReportService,
     private notificationService: CommentNotificationService,
     private calendarService: CalendarService,
+    public easter2137: Easter2137Service,
     public lang: LanguageService
   ) {}
 

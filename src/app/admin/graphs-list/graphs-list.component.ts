@@ -41,6 +41,10 @@ export class GraphsListComponent implements OnInit {
     this.router.navigate(['/admin/graph-lab']);
   }
 
+  openCollections() {
+    this.router.navigate(['/admin/graph-collections']);
+  }
+
   edit(id: string) {
     this.router.navigate(['/admin/graph-lab'], { queryParams: { graphId: id } });
   }

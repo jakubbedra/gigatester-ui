@@ -14,6 +14,8 @@ interface EditableProblem {
   title: string;
   description: string;
   starterCode: string;
+  lockedCode: string;
+  lockedFirst: boolean;
   points: number;
   timeLimitSeconds: number;
   tests: EditableTest[];
@@ -36,6 +38,7 @@ export class CodingEditComponent implements OnInit {
   name = '';
   description = '';
   scheduled = false;
+  submitEnabled = true;
   startAtLocal = '';
   windowEndLocal = '';
   problems: EditableProblem[] = [];
@@ -71,6 +74,7 @@ export class CodingEditComponent implements OnInit {
         this.name = t.name;
         this.description = t.description ?? '';
         this.scheduled = !!t.startAt && !!t.windowEnd;
+        this.submitEnabled = t.submitEnabled !== false;
         this.startAtLocal = this.toLocalInput(t.startAt);
         this.windowEndLocal = this.toLocalInput(t.windowEnd);
         this.problems = t.problems.map((p, i) => ({
@@ -78,6 +82,8 @@ export class CodingEditComponent implements OnInit {
           title: p.title,
           description: p.description ?? '',
           starterCode: p.starterCode ?? '',
+          lockedCode: p.lockedCode ?? '',
+          lockedFirst: !!p.lockedFirst,
           points: p.points,
           timeLimitSeconds: Math.max(1, Math.round((p.timeLimitMs ?? 5000) / 1000)),
           tests: p.tests.map(x => ({ input: x.input ?? '', expectedOutput: x.expectedOutput ?? '', hidden: x.hidden })),
@@ -109,7 +115,7 @@ export class CodingEditComponent implements OnInit {
     this.problems.forEach(p => p.open = false);
     this.problems.push({
       title: `${this.translate.instant('CODING.PROBLEM')} ${this.problems.length + 1}`,
-      description: '', starterCode: '', points: 10, timeLimitSeconds: 5, tests: [], open: true
+      description: '', starterCode: '', lockedCode: '', lockedFirst: false, points: 10, timeLimitSeconds: 5, tests: [], open: true
     });
     this.touched();
   }
@@ -163,6 +169,7 @@ export class CodingEditComponent implements OnInit {
     const request: CodingTaskRequest = {
       name: this.name.trim(),
       description: this.description,
+      submitEnabled: this.submitEnabled,
       startAt: this.scheduled ? new Date(this.startAtLocal).toISOString() : null,
       windowEnd: this.scheduled ? new Date(this.windowEndLocal).toISOString() : null,
       problems: this.problems.map(p => ({
@@ -170,6 +177,8 @@ export class CodingEditComponent implements OnInit {
         title: p.title,
         description: p.description,
         starterCode: p.starterCode,
+        lockedCode: p.lockedCode,
+        lockedFirst: p.lockedFirst,
         points: Number(p.points),
         timeLimitMs: Math.max(1, Number(p.timeLimitSeconds)) * 1000,
         tests: p.tests.map(t => ({ input: t.input, expectedOutput: t.expectedOutput, hidden: t.hidden }))

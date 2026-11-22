@@ -1,0 +1,57 @@
+<div class="page">
+  <div class="header">
+    <h1>🗂️ {{ 'GRAPH_COLLECTIONS.TITLE' | translate }}</h1>
+    <span class="spacer"></span>
+    <button type="button" class="btn-primary" (click)="openNew()">+ {{ 'GRAPH_COLLECTIONS.NEW' | translate }}</button>
+  </div>
+  <p class="hint">{{ 'GRAPH_COLLECTIONS.HINT' | translate }}</p>
+
+  <p class="muted" *ngIf="loading">…</p>
+  <p class="muted" *ngIf="!loading && collections.length === 0">{{ 'GRAPH_COLLECTIONS.EMPTY' | translate }}</p>
+
+  <div class="grid">
+    <div class="card" *ngFor="let c of collections" (click)="openEdit(c)">
+      <div class="card-name">🗂️ {{ c.name }}</div>
+      <div class="card-sub">{{ c.graphCount }} {{ 'GRAPH_COLLECTIONS.GRAPHS' | translate }}</div>
+      <button type="button" class="card-delete" (click)="deleteCollection(c); $event.stopPropagation()" [title]="'SIDEBAR.DELETE' | translate">✕</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" *ngIf="editorOpen" (click)="closeEditor()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h2>{{ (editingId ? 'GRAPH_COLLECTIONS.EDIT' : 'GRAPH_COLLECTIONS.NEW') | translate }}</h2>
+
+    <div class="field">
+      <label>{{ 'GRAPH_COLLECTIONS.NAME' | translate }}</label>
+      <input class="input" type="text" [(ngModel)]="name" [placeholder]="'GRAPH_COLLECTIONS.NAME_PLACEHOLDER' | translate" />
+    </div>
+
+    <div class="field">
+      <label>{{ 'GRAPH_COLLECTIONS.PLAY_ORDER' | translate }}</label>
+      <p class="muted small" *ngIf="selected.length === 0">{{ 'GRAPH_COLLECTIONS.NO_GRAPHS' | translate }}</p>
+      <div class="graph-row" *ngFor="let g of selected; let i = index">
+        <span class="num">{{ i + 1 }}</span>
+        <span class="gname">{{ g.image ? '🖼️' : '🕸️' }} {{ g.name || ('GRAPH_GAME.UNNAMED' | translate) }}</span>
+        <button type="button" class="mini" [disabled]="i === 0" (click)="move(i, -1)">▲</button>
+        <button type="button" class="mini" [disabled]="i === selected.length - 1" (click)="move(i, 1)">▼</button>
+        <button type="button" class="mini danger" (click)="remove(i)">✕</button>
+      </div>
+    </div>
+
+    <div class="add-row" *ngIf="available.length > 0">
+      <select class="input" [(ngModel)]="pickId">
+        <option value="">{{ 'GRAPH_COLLECTIONS.PICK' | translate }}</option>
+        <option *ngFor="let g of available" [value]="g.id">{{ g.image ? '🖼️' : '🕸️' }} {{ g.name || ('GRAPH_GAME.UNNAMED' | translate) }}</option>
+      </select>
+      <button type="button" class="btn-secondary" [disabled]="!pickId" (click)="addPicked()">+ {{ 'GRAPH_COLLECTIONS.ADD' | translate }}</button>
+    </div>
+
+    <p class="error" *ngIf="error">{{ error }}</p>
+
+    <div class="actions">
+      <button type="button" class="btn-secondary" (click)="closeEditor()">{{ 'GRAPH_COLLECTIONS.CANCEL' | translate }}</button>
+      <button type="button" class="btn-primary" [disabled]="saving" (click)="save()">{{ 'GRAPH_COLLECTIONS.SAVE' | translate }}</button>
+    </div>
+  </div>
+</div>

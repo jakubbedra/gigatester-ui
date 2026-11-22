@@ -33,6 +33,12 @@
       </div>
     </div>
     <p class="hint" *ngIf="scheduled">{{ 'CODING.SCHEDULE_HINT' | translate }}</p>
+
+    <label class="toggle">
+      <input type="checkbox" [(ngModel)]="submitEnabled" (ngModelChange)="touched()" />
+      <span>{{ 'CODING.ALLOW_SUBMIT' | translate }}</span>
+    </label>
+    <p class="hint" *ngIf="!submitEnabled">{{ 'CODING.ALLOW_SUBMIT_OFF_HINT' | translate }}</p>
   </section>
 
   <div class="problems-head">
@@ -71,6 +77,16 @@
       <div class="field">
         <label>{{ 'CODING.STARTER_CODE' | translate }}</label>
         <app-python-editor [(code)]="p.starterCode" (codeChange)="touched()" [minHeight]="200"></app-python-editor>
+      </div>
+
+      <div class="field">
+        <label>{{ 'CODING.LOCKED_CODE_LABEL' | translate }}</label>
+        <p class="hint">{{ 'CODING.LOCKED_CODE_HINT' | translate }}</p>
+        <app-python-editor [(code)]="p.lockedCode" (codeChange)="touched()" [minHeight]="110"></app-python-editor>
+        <label class="toggle" *ngIf="p.lockedCode.trim()">
+          <input type="checkbox" [(ngModel)]="p.lockedFirst" (ngModelChange)="touched()" />
+          <span>{{ 'CODING.LOCKED_FIRST' | translate }}</span>
+        </label>
       </div>
 
       <div class="tests-head">

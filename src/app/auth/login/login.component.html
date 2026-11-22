@@ -19,6 +19,14 @@
       </div>
     </div>
 
+    <div class="session-expired" *ngIf="sessionExpired">
+      <span class="se-icon">⏰</span>
+      <div>
+        <strong>{{ 'LOGIN.SESSION_EXPIRED_TITLE' | translate }}</strong>
+        <div>{{ 'LOGIN.SESSION_EXPIRED_TEXT' | translate }}</div>
+      </div>
+    </div>
+
     <div class="tab-row">
       <button class="tab" [class.active]="mode === 'login'" (click)="switchMode('login')">{{ 'LOGIN.SIGN_IN' | translate }}</button>
       <button class="tab" [class.active]="mode === 'register'" (click)="switchMode('register')">{{ 'LOGIN.CREATE_ACCOUNT' | translate }}</button>

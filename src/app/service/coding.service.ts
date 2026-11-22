@@ -23,6 +23,8 @@ export interface CodingProblemDef {
   title: string;
   description: string | null;
   starterCode: string | null;
+  lockedCode?: string | null;
+  lockedFirst?: boolean;
   points: number;
   timeLimitMs: number;
   tests: CodingTestCaseDto[];
@@ -34,6 +36,7 @@ export interface CodingTask {
   description: string | null;
   startAt: string | null;
   windowEnd: string | null;
+  submitEnabled: boolean;
   problems: CodingProblemDef[];
 }
 
@@ -42,6 +45,8 @@ export interface CodingProblemRequest {
   title: string;
   description: string;
   starterCode: string;
+  lockedCode?: string;
+  lockedFirst?: boolean;
   points: number;
   timeLimitMs: number;
   tests: { input: string; expectedOutput: string; hidden: boolean }[];
@@ -52,6 +57,7 @@ export interface CodingTaskRequest {
   description: string;
   startAt: string | null;
   windowEnd: string | null;
+  submitEnabled: boolean;
   problems: CodingProblemRequest[];
 }
 
@@ -60,12 +66,15 @@ export interface CodingPlayProblem {
   title: string;
   description: string | null;
   starterCode: string | null;
+  lockedCode: string | null;
+  lockedFirst: boolean;
   points: number;
   timeLimitMs: number;
   tests: CodingTestCaseDto[];
   bestScore: number | null;
   bestPassed: number | null;
   attempts: number;
+  lastCode: string | null;
 }
 
 export interface CodingPlay {
@@ -74,6 +83,7 @@ export interface CodingPlay {
   description: string | null;
   startAt: string | null;
   windowEnd: string | null;
+  submitEnabled: boolean;
   phase: 'open' | 'notStarted' | 'closed';
   maxScore: number;
   totalScore: number;
@@ -139,7 +149,7 @@ export class CodingService {
   /** A brand-new, empty programming test with a single blank problem. */
   static blankRequest(name: string): CodingTaskRequest {
     return {
-      name, description: '', startAt: null, windowEnd: null,
+      name, description: '', startAt: null, windowEnd: null, submitEnabled: true,
       problems: [{ title: 'Problem 1', description: '', starterCode: '', points: 10, timeLimitMs: 5000, tests: [] }]
     };
   }

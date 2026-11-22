@@ -239,3 +239,12 @@
 .header-actions { display: flex; align-items: center; gap: 14px; }
 .sound-btn { background: transparent; border: 1px solid var(--a-3); border-radius: 9px; padding: 4px 10px; font-size: 15px; cursor: pointer; transition: 0.15s; }
 .sound-btn:hover { background: var(--a-1); border-color: var(--c-7b6df5); }
+
+/* Image-labelling: the label is a small pill under its pin so the picture stays visible */
+.canvas.on-image { background: #000; }
+.on-image .vertex { fill: rgba(30,30,30,0.78); stroke-width: 3; }
+.on-image .vertex-label { width: fit-content; max-width: 100%; height: auto; margin: 0 auto; padding: 3px 10px; background: rgba(12,12,12,0.85); border-radius: 8px; color: #fff; }
+.on-image .vertex-blank { color: #fff; }
+
+.collection-tag { padding: 2px 10px; border-radius: 999px; background: var(--a-1); color: var(--c-9b8ff5); font-size: 12px; font-weight: 700; }
+.next-btn { margin-left: auto; }

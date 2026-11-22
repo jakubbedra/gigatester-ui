@@ -131,3 +131,9 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .run-warning { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(224,168,61,0.45); background: rgba(224,168,61,0.1); color: #f0c46a; font-size: 13.5px; line-height: 1.5; }
 .run-warning .rw-icon { font-size: 18px; }
 .run-warning .rw-line { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; opacity: 0.9; }
+
+.confirm-modal { align-items: stretch; width: min(460px, 92vw); }
+.confirm-actions { display: flex; justify-content: center; gap: 12px; margin-top: 8px; }
+.submitted-hint { margin: 8px 0 0; color: var(--c-9b8ff5); }
+
+.locked-label { margin: 10px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-777777); }

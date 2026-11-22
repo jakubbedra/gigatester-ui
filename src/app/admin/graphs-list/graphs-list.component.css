@@ -238,3 +238,5 @@
 }
 .btn-primary:hover:not(:disabled) { background: var(--c-6a5add); box-shadow: 0 0 12px var(--a-5); }
 .btn-primary:disabled { background: var(--c-555555); cursor: not-allowed; }
+
+.header-buttons { display: flex; gap: 10px; flex-wrap: wrap; }

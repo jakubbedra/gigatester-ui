@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { GraphService, GraphSummary } from '../../service/graph.service';
 import { GraphDifficulty, GraphPlayMode, GraphSessionService } from '../../service/graph-session.service';
+import { GraphCollectionService, GraphCollectionSummary } from '../../service/graph-collection.service';
 
 @Component({
   selector: 'app-graph-game-list',
@@ -11,6 +12,9 @@ import { GraphDifficulty, GraphPlayMode, GraphSessionService } from '../../servi
 export class GraphGameListComponent implements OnInit {
 
   graphs: GraphSummary[] = [];
+  source: 'graph' | 'collection' = 'graph';
+  collections: GraphCollectionSummary[] = [];
+  selectedCollectionId: string | null = null;
   loading = true;
   selectedGraphId: string | null = null;
   difficulty: GraphDifficulty = 'NORMAL';
@@ -32,12 +36,14 @@ export class GraphGameListComponent implements OnInit {
   constructor(
     private graphService: GraphService,
     private graphSessionService: GraphSessionService,
+    private collectionService: GraphCollectionService,
     private router: Router,
     private route: ActivatedRoute
   ) {}
 
   ngOnInit() {
     const preselected = this.route.snapshot.queryParamMap.get('graphId');
+    this.collectionService.playable().subscribe({ next: c => this.collections = c, error: () => {} });
     this.graphService.getPlayableGraphs().subscribe({
       next: list => {
         this.graphs = list;
@@ -60,11 +66,29 @@ export class GraphGameListComponent implements OnInit {
     this.selectedGraphId = id;
   }
 
+  get canStart(): boolean {
+    return this.source === 'graph' ? !!this.selectedGraphId : !!this.selectedCollectionId;
+  }
+
   startGame() {
-    if (!this.selectedGraphId || this.starting) return;
+    if (!this.canStart || this.starting) return;
     this.starting = true;
-    this.graphSessionService.startSession(this.selectedGraphId, this.difficulty, this.mode).subscribe({
-      next: session => this.router.navigate(['/graphs/sessions', session.id]),
+    if (this.source === 'graph') {
+      this.graphSessionService.startSession(this.selectedGraphId!, this.difficulty, this.mode).subscribe({
+        next: session => this.router.navigate(['/graphs/sessions', session.id]),
+        error: () => { this.starting = false; }
+      });
+      return;
+    }
+    // A collection starts with its first graph; the play page walks on to the next ones.
+    const collectionId = this.selectedCollectionId!;
+    this.collectionService.play(collectionId).subscribe({
+      next: collection => {
+        this.graphSessionService.startSession(collection.graphs[0].id, this.difficulty, this.mode).subscribe({
+          next: session => this.router.navigate(['/graphs/sessions', session.id], { queryParams: { collection: collectionId, step: 0 } }),
+          error: () => { this.starting = false; }
+        });
+      },
       error: () => { this.starting = false; }
     });
   }

@@ -69,7 +69,17 @@
       <!-- 2. Python editor + output -->
       <section class="panel work">
         <div class="panel-title">Python</div>
-        <app-python-editor [code]="state.code" (codeChange)="setCode($event)" [disabled]="readOnly" [minHeight]="340"></app-python-editor>
+        <ng-container *ngIf="problem?.lockedCode && problem?.lockedFirst">
+          <div class="locked-label">🔒 {{ 'CODING.LOCKED_CODE' | translate }}</div>
+          <app-python-editor [code]="problem!.lockedCode!" [disabled]="true" [minHeight]="80"></app-python-editor>
+          <div class="locked-label">✏️ {{ 'CODING.YOUR_CODE' | translate }}</div>
+        </ng-container>
+        <app-python-editor [code]="state.code" (codeChange)="setCode($event)" [disabled]="readOnly || problemSubmitted" [minHeight]="340"></app-python-editor>
+        <ng-container *ngIf="problem?.lockedCode && !problem?.lockedFirst">
+          <div class="locked-label">🔒 {{ 'CODING.LOCKED_CODE' | translate }}</div>
+          <app-python-editor [code]="problem!.lockedCode!" [disabled]="true" [minHeight]="80"></app-python-editor>
+        </ng-container>
+        <p class="hint submitted-hint" *ngIf="problemSubmitted">🔒 {{ 'CODING.PROBLEM_SUBMITTED' | translate }}</p>
 
         <div class="engine-note" *ngIf="engineLoading">⏳ {{ 'CODING.LOADING_ENGINE' | translate }}</div>
 
@@ -78,7 +88,7 @@
           <button class="btn-secondary" [disabled]="busy || readOnly" (click)="runTests()">
             {{ (testsRunning ? 'CODING.RUNNING_TESTS' : 'CODING.RUN_TESTS') | translate }}
           </button>
-          <button class="btn-primary" [disabled]="!canSubmit || busy" (click)="submit()">
+          <button class="btn-primary" *ngIf="submitVisible" [disabled]="!canSubmit || busy" (click)="askSubmit()">
             {{ (submitting ? 'CODING.SUBMITTING' : 'CODING.SUBMIT') | translate }}
           </button>
         </div>
@@ -185,6 +195,19 @@
     </table>
   </section>
 
+</div>
+
+<!-- Confirm the final submit -->
+<div class="modal-overlay" *ngIf="confirmSubmitOpen" (click)="cancelSubmit()">
+  <div class="modal confirm-modal" (click)="$event.stopPropagation()">
+    <div class="summary-emoji">🔒</div>
+    <h2 class="modal-title center">{{ 'CODING.CONFIRM_TITLE' | translate }}</h2>
+    <p class="muted center">{{ 'CODING.CONFIRM_TEXT' | translate }}</p>
+    <div class="confirm-actions">
+      <button class="btn-secondary" (click)="cancelSubmit()">{{ 'CODING.CONFIRM_CANCEL' | translate }}</button>
+      <button class="btn-primary" (click)="confirmSubmit()">{{ 'CODING.CONFIRM_OK' | translate }}</button>
+    </div>
+  </div>
 </div>
 
 <!-- Finished: summary -->

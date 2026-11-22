@@ -1,6 +1,6 @@
 <div class="play-page">
   <div class="play-header">
-    <h1 class="play-title">🕸️ {{ 'GRAPH_GAME.TITLE' | translate }} <span class="play-badge" *ngIf="session">{{ session.graphName }}</span></h1>
+    <h1 class="play-title">{{ session?.imageUrl ? '🖼️' : '🕸️' }} {{ (session?.imageUrl ? 'GRAPH_GAME.IMAGE_TITLE' : 'GRAPH_GAME.TITLE') | translate }} <span class="play-badge" *ngIf="session">{{ session.graphName }}</span></h1>
     <div class="header-actions">
       <button type="button" class="sound-btn" (click)="sound.toggleMute()" [title]="'GRAPH_GAME.SOUND' | translate">{{ sound.muted ? '🔇' : '🔊' }}</button>
       <a class="back-link" routerLink="/graphs/play">{{ 'GRAPH_GAME.CHOOSE_ANOTHER' | translate }}</a>
@@ -15,10 +15,17 @@
       <span>{{ 'GRAPH_GAME.REVEALED' | translate:{solved: s.solvedCount, total: s.totalGuessable} }}</span>
       <span class="difficulty-tag">{{ 'GRAPH_GAME.DIFF_' + s.difficulty | translate }}</span>
       <span class="completed-tag" *ngIf="s.completed">🎉 {{ 'GRAPH_GAME.COMPLETE' | translate }}</span>
+      <span class="collection-tag" *ngIf="collectionId && collectionGraphs.length > 0">🗂️ {{ 'GRAPH_GAME.COLLECTION_STEP' | translate:{current: step + 1, total: collectionGraphs.length} }}</span>
+      <ng-container *ngIf="collectionId && s.completed && collectionGraphs.length > 0">
+        <button type="button" class="btn-primary next-btn" *ngIf="step + 1 < collectionGraphs.length" [disabled]="startingNext" (click)="startNext()">{{ 'GRAPH_GAME.NEXT_GRAPH' | translate }} →</button>
+        <span class="completed-tag" *ngIf="step + 1 >= collectionGraphs.length">🏁 {{ 'GRAPH_GAME.COLLECTION_DONE' | translate }}</span>
+      </ng-container>
     </div>
 
     <div class="play-layout">
-      <svg class="canvas" viewBox="0 0 1400 800">
+      <svg class="canvas" [class.on-image]="onImage" [attr.viewBox]="viewBox">
+
+        <image *ngIf="s.imageUrl" [attr.href]="s.imageUrl" x="0" y="0" width="1400" height="800" preserveAspectRatio="xMidYMid meet" pointer-events="none"></image>
 
         <defs>
           <marker id="arrow-edge" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -77,10 +84,10 @@
                   [class.wrong-flash]="feedback?.vertexId === v.id && !feedback?.correct"
                   [attr.cx]="v.x" [attr.cy]="v.y" [attr.r]="vertexRadius"></circle>
           <foreignObject class="vertex-label-box"
-                          [attr.x]="v.x - (vertexRadius * 2.6)" [attr.y]="v.y - (vertexRadius * 1.6)"
-                          [attr.width]="vertexRadius * 5.2" [attr.height]="vertexRadius * 3.2">
-            <div xmlns="http://www.w3.org/1999/xhtml" class="vertex-label" *ngIf="v.revealed" [innerHTML]="v.label | latex"></div>
-            <div xmlns="http://www.w3.org/1999/xhtml" class="vertex-blank" *ngIf="!v.revealed">?</div>
+                          [attr.x]="v.x - labelWidth / 2" [attr.y]="onImage && v.revealed ? v.y + vertexRadius * 1.15 : v.y - (vertexRadius * 1.6)"
+                          [attr.width]="labelWidth" [attr.height]="onImage && v.revealed ? vertexRadius * 2.4 : vertexRadius * 3.2">
+            <div xmlns="http://www.w3.org/1999/xhtml" class="vertex-label" *ngIf="v.revealed && v.label" [style.font-size.px]="labelFontSize" [innerHTML]="v.label | latex"></div>
+            <div xmlns="http://www.w3.org/1999/xhtml" class="vertex-blank" *ngIf="!v.revealed" [style.font-size.px]="labelFontSize ? labelFontSize * 1.3 : null">?</div>
           </foreignObject>
         </g>
 

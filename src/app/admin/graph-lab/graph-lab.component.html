@@ -21,6 +21,10 @@
         </marker>
       </defs>
 
+      <!-- Optional background picture; clicks pass through to the canvas -->
+      <image *ngIf="image" [attr.href]="image.url" x="0" y="0" width="1400" height="800"
+             preserveAspectRatio="xMidYMid meet" pointer-events="none"></image>
+
       <!-- Simple edges -->
       <g *ngFor="let e of edges">
         <ng-container *ngIf="vertexById(e.from) as a">
@@ -187,6 +191,20 @@
           <button type="button" class="btn-secondary" *ngIf="sh.hubX !== undefined" (click)="resetHubPosition(sh)">{{ 'GRAPH_LAB.RESET_POSITION' | translate }}</button>
           <button type="button" class="btn-danger" (click)="onHubContextMenu($event, sh.id)">{{ 'GRAPH_LAB.DELETE_HYPEREDGE' | translate }}</button>
         </div>
+      </div>
+
+      <!-- Background image -->
+      <div class="panel-section">
+        <div class="panel-label">{{ 'GRAPH_LAB.BACKGROUND_IMAGE' | translate }}</div>
+        <div class="draft-actions">
+          <label class="btn-secondary bg-upload">
+            <input type="file" accept="image/*" hidden (change)="onBackgroundFile($event)" />
+            {{ uploadingImage ? ('GRAPH_LAB.UPLOADING' | translate) : (image ? ('GRAPH_LAB.REPLACE_IMAGE' | translate) : ('GRAPH_LAB.UPLOAD_IMAGE' | translate)) }}
+          </label>
+          <button type="button" class="btn-secondary" *ngIf="image" (click)="removeImage()">{{ 'GRAPH_LAB.REMOVE_IMAGE' | translate }}</button>
+        </div>
+        <p class="draft-warning" *ngIf="imageError">⚠ {{ imageError }}</p>
+        <span class="draft-empty">{{ 'GRAPH_LAB.IMAGE_HINT' | translate }}</span>
       </div>
 
       <!-- Server save/load -->

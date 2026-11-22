@@ -82,6 +82,11 @@ export class GraphLabComponent implements OnInit {
   selectedHyperedgeId: string | null = null;
 
   // Server-side save/load (separate from the localStorage autosave draft above)
+  /** Optional picture drawn behind the graph (fitted inside the 1400x800 canvas). */
+  image: { url: string; width: number; height: number } | null = null;
+  uploadingImage = false;
+  imageError: string | null = null;
+
   serverGraphId: string | null = null;
   graphName = '';
   savedGraphs: GraphSummary[] = [];
@@ -551,11 +556,12 @@ export class GraphLabComponent implements OnInit {
   // ── Whole-canvas actions ─────────────────────────────────────────────────
 
   clearCanvas() {
-    if (this.vertices.length === 0 && this.edges.length === 0 && this.hyperedges.length === 0) return;
+    if (this.vertices.length === 0 && this.edges.length === 0 && this.hyperedges.length === 0 && !this.image) return;
     if (!confirm(this.translate.instant('GRAPH_LAB.CONFIRM_CLEAR'))) return;
     this.vertices = [];
     this.edges = [];
     this.hyperedges = [];
+    this.image = null;
     this.selectedVertexId = null;
     this.selectedHyperedgeId = null;
     this.cancelHyperDraft();
@@ -564,8 +570,37 @@ export class GraphLabComponent implements OnInit {
 
   // ── Server-side save/load ────────────────────────────────────────────────
 
+  // ── Background image ──
+
+  onBackgroundFile(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.imageError = null;
+    this.uploadingImage = true;
+    this.graphService.uploadImage(file).subscribe({
+      next: url => {
+        const probe = new Image();
+        probe.onload = () => {
+          this.image = { url, width: probe.naturalWidth, height: probe.naturalHeight };
+          this.uploadingImage = false;
+          this.persist();
+        };
+        probe.onerror = () => { this.imageError = this.translate.instant('GRAPH_LAB.ERR_UPLOAD'); this.uploadingImage = false; };
+        probe.src = url;
+      },
+      error: () => { this.imageError = this.translate.instant('GRAPH_LAB.ERR_UPLOAD'); this.uploadingImage = false; }
+    });
+  }
+
+  removeImage() {
+    this.image = null;
+    this.persist();
+  }
+
   private currentGraphJson(): string {
-    return JSON.stringify({ vertices: this.vertices, edges: this.edges, hyperedges: this.hyperedges, showVertices: this.showVertices, edgeStyle: this.edgeStyle });
+    return JSON.stringify({ vertices: this.vertices, edges: this.edges, hyperedges: this.hyperedges, showVertices: this.showVertices, edgeStyle: this.edgeStyle, image: this.image ?? undefined });
   }
 
   loadGraphList() {
@@ -604,6 +639,7 @@ export class GraphLabComponent implements OnInit {
     this.graphService.getGraph(id).subscribe({
       next: record => {
         const data = JSON.parse(record.graphJson);
+        this.image = data.image ?? null;
         this.vertices = data.vertices ?? [];
         this.edges = data.edges ?? [];
         this.hyperedges = data.hyperedges ?? [];
@@ -675,7 +711,7 @@ export class GraphLabComponent implements OnInit {
   private persist() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        vertices: this.vertices, edges: this.edges, hyperedges: this.hyperedges
+        vertices: this.vertices, edges: this.edges, hyperedges: this.hyperedges, image: this.image
       }));
     } catch { /* private browsing / storage disabled — just skip autosave */ }
   }
@@ -688,6 +724,7 @@ export class GraphLabComponent implements OnInit {
       if (Array.isArray(data.vertices)) this.vertices = data.vertices;
       if (Array.isArray(data.edges)) this.edges = data.edges;
       if (Array.isArray(data.hyperedges)) this.hyperedges = data.hyperedges;
+      if (data.image && typeof data.image.url === 'string') this.image = data.image;
       this.repairDuplicateIds();
     } catch { /* corrupt or inaccessible — start with an empty canvas */ }
   }

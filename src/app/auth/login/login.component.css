@@ -178,3 +178,6 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.session-expired { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(224,168,61,0.45); background: rgba(224,168,61,0.12); color: #e0a83d; font-size: 13.5px; line-height: 1.45; text-align: left; }
+.session-expired .se-icon { font-size: 18px; }

@@ -461,3 +461,15 @@
 .result-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .result-context { font-size: 11px; color: var(--c-777777); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search-empty { padding: 14px 10px; font-size: 13px; color: var(--c-777777); text-align: center; }
+
+/* ── Easter egg 21:37 ─────────────────────────────────────────────────── */
+.barka-gier-link {
+  color: #f5c542 !important;
+  font-weight: 600;
+  animation: barka-glow 2.137s ease-in-out infinite;
+}
+
+@keyframes barka-glow {
+  0%, 100% { text-shadow: 0 0 4px rgba(245, 197, 66, 0.3); }
+  50% { text-shadow: 0 0 12px rgba(245, 197, 66, 0.9); }
+}

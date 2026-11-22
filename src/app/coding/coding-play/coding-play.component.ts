@@ -8,6 +8,7 @@ import { PythonRunnerService, PythonRunResult } from '../../service/python-runne
 import { PermissionService } from '../../service/permission.service';
 import { SoundService } from '../../service/sound.service';
 import { StreakService } from '../../service/streak.service';
+import { AuthService } from '../../service/auth.service';
 import { Permission } from '../../models/models.d';
 
 interface LocalTestResult {
@@ -107,7 +108,8 @@ export class CodingPlayComponent implements OnInit, OnDestroy {
     private runner: PythonRunnerService,
     private permissionService: PermissionService,
     public sound: SoundService,
-    private streakService: StreakService
+    private streakService: StreakService,
+    private authService: AuthService
   ) {}
 
   get isStaff(): boolean {
@@ -132,8 +134,54 @@ export class CodingPlayComponent implements OnInit, OnDestroy {
     return this.locked || this.task?.phase === 'closed';
   }
 
+  /** A submission is final: once a problem is handed in, its code is read-only (staff keep testing freely). */
+  get problemSubmitted(): boolean {
+    return !this.isStaff && (this.problem?.attempts ?? 0) > 0;
+  }
+
+  /** The author can turn submitting off; staff still get the button so they can try the task. */
+  get submitVisible(): boolean {
+    return this.isStaff || this.task?.submitEnabled !== false;
+  }
+
   get canSubmit(): boolean {
-    return !!this.task && !this.readOnly && this.task.phase === 'open';
+    return !!this.task && !this.readOnly && !this.problemSubmitted && this.task.phase === 'open';
+  }
+
+  // ── Draft kept in this browser, so a refresh does not lose the code ──
+
+  private draftKey(problemId: string): string {
+    return `coding-draft:${this.authService.getUser()?.id ?? 'anon'}:${this.taskId}:${problemId}`;
+  }
+
+  private loadDraft(problemId: string): string | null {
+    try { return localStorage.getItem(this.draftKey(problemId)); } catch { return null; }
+  }
+
+  private saveDraft(problemId: string, code: string) {
+    try { localStorage.setItem(this.draftKey(problemId), code); } catch { /* storage unavailable: no draft */ }
+  }
+
+  private clearDraft(problemId: string) {
+    try { localStorage.removeItem(this.draftKey(problemId)); } catch { /* ignore */ }
+  }
+
+  // ── Confirmation before the final submit ──
+  confirmSubmitOpen = false;
+
+  askSubmit() {
+    if (!this.canSubmit || this.busy) return;
+    if (this.isStaff) { this.submit(); return; }
+    this.confirmSubmitOpen = true;
+  }
+
+  confirmSubmit() {
+    this.confirmSubmitOpen = false;
+    this.submit();
+  }
+
+  cancelSubmit() {
+    this.confirmSubmitOpen = false;
   }
 
   get percentage(): number {
@@ -192,7 +240,7 @@ export class CodingPlayComponent implements OnInit, OnDestroy {
       next: task => {
         this.task = task;
         this.states = task.problems.map(p => ({
-          code: p.starterCode ?? '',
+          code: p.lastCode ?? this.loadDraft(p.id) ?? p.starterCode ?? '',
           customInput: '',
           output: null,
           testResults: p.tests.map(() => ({ passed: null, actual: '', error: '', timedOut: false })),
@@ -232,7 +280,10 @@ export class CodingPlayComponent implements OnInit, OnDestroy {
   }
 
   setCode(code: string) {
-    if (this.state) this.state.code = code;
+    if (!this.state) return;
+    this.state.code = code;
+    const p = this.problem;
+    if (p && !this.readOnly && !this.problemSubmitted) this.saveDraft(p.id, code);
   }
 
   /** Python's complaint when input() has nothing to read. */
@@ -246,13 +297,20 @@ export class CodingPlayComponent implements OnInit, OnDestroy {
     return lines[lines.length - 1] ?? '';
   }
 
+  /** What actually runs: the student's code joined with the problem's locked code, in the author's order. */
+  private fullCode(p: CodingPlayProblem, s: ProblemState): string {
+    const locked = p.lockedCode?.trim() ? p.lockedCode : '';
+    if (!locked) return s.code;
+    return p.lockedFirst ? locked + '\n' + s.code : s.code + '\n' + locked;
+  }
+
   async run() {
     const p = this.problem, s = this.state;
     if (!p || !s || this.busy || this.readOnly) return;
     this.sound.click();
     this.running = true;
     s.output = null;
-    s.output = await this.runner.run(s.code, s.customInput, p.timeLimitMs);
+    s.output = await this.runner.run(this.fullCode(p, s), s.customInput, p.timeLimitMs);
     this.running = false;
   }
 
@@ -261,7 +319,7 @@ export class CodingPlayComponent implements OnInit, OnDestroy {
     s.testResults = p.tests.map(() => ({ passed: null, actual: '', error: '', timedOut: false }));
     for (let i = 0; i < p.tests.length; i++) {
       const t = p.tests[i];
-      const r = await this.runner.run(s.code, t.input, p.timeLimitMs);
+      const r = await this.runner.run(this.fullCode(p, s), t.input, p.timeLimitMs);
       outputs.push(r.stdout);
       const passedLocally = t.expectedOutput === null
         ? null
@@ -293,6 +351,7 @@ export class CodingPlayComponent implements OnInit, OnDestroy {
       next: res => {
         s.submission = res;
         this.submitting = false;
+        if (!this.isStaff) this.clearDraft(p.id);
         setTimeout(() => this.streakService.announceActivity(), 900);
         if (res.passed === res.total) this.sound.success();
         else if (res.passed > 0) this.sound.partial();

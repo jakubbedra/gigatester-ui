@@ -28,7 +28,8 @@
     "NO_RESULTS": "Brak wyników.",
     "ARTICLES": "Artykuły",
     "TODOS": "Do zrobienia",
-    "FEATURE_FLAGS": "Feature flagi"
+    "FEATURE_FLAGS": "Feature flagi",
+    "GRAPH_COLLECTIONS": "Kolekcje grafów"
   },
   "LOGIN": {
     "SIGN_IN": "Zaloguj się",
@@ -39,7 +40,9 @@
     "PASSWORD_PLACEHOLDER": "Wpisz hasło",
     "CONFIRM_PASSWORD": "Potwierdź hasło",
     "CONFIRM_PASSWORD_PLACEHOLDER": "Powtórz hasło",
-    "PLEASE_WAIT": "Proszę czekać…"
+    "PLEASE_WAIT": "Proszę czekać…",
+    "SESSION_EXPIRED_TITLE": "Twoja sesja wygasła",
+    "SESSION_EXPIRED_TEXT": "Zaloguj się ponownie, aby kontynuować. Wrócisz do strony, na której byłeś."
   },
   "RESET_PASSWORD": {
     "TITLE": "Resetuj hasło",
@@ -791,7 +794,14 @@
     "ERR_NAME_REQUIRED": "Najpierw nadaj grafowi nazwę.",
     "ERR_SAVE_FAILED": "Zapis nie powiódł się.",
     "ERR_LOAD_FAILED": "Nie udało się wczytać tego grafu.",
-    "ERR_IMPORT_FAILED": "Nie udało się odczytać pliku — czy to graf wyeksportowany z tej strony?"
+    "ERR_IMPORT_FAILED": "Nie udało się odczytać pliku — czy to graf wyeksportowany z tej strony?",
+    "BACKGROUND_IMAGE": "Obraz w tle",
+    "UPLOAD_IMAGE": "Wgraj obraz",
+    "REPLACE_IMAGE": "Zmień obraz",
+    "REMOVE_IMAGE": "Usuń obraz",
+    "UPLOADING": "Wgrywanie…",
+    "ERR_UPLOAD": "Nie udało się wgrać obrazu.",
+    "IMAGE_HINT": "Opcjonalny obraz za grafem (maks. 8 MB). Umieść na nim wierzchołki, aby opisać części schematu."
   },
   "GRAPH_GAME": {
     "TITLE": "Graphle",
@@ -833,13 +843,22 @@
     "BANK_EMPTY": "Wszystkie etykiety umieszczone!",
     "DRAG_HINT": "Przeciągnij etykietę na pusty wierzchołek (lub dotknij etykiety, a potem wierzchołka).",
     "WRONG_DROP": "Ta etykieta tu nie pasuje.",
-    "SOUND": "Efekty dźwiękowe wł./wył."
+    "SOUND": "Efekty dźwiękowe wł./wył.",
+    "IMAGE_TITLE": "Opisz obrazek",
+    "SOURCE_GRAPH": "Pojedynczy graf",
+    "SOURCE_COLLECTION": "Kolekcja",
+    "CHOOSE_COLLECTION": "Wybierz kolekcję",
+    "GRAPHS_COUNT": "grafów",
+    "COLLECTION_STEP": "Graf {{current}} z {{total}}",
+    "NEXT_GRAPH": "Następny graf",
+    "COLLECTION_DONE": "Kolekcja ukończona"
   },
   "GRAPHS_LIST": {
     "TITLE": "Grafy",
     "NEW_GRAPH": "Nowy graf",
     "PLAY": "Graj",
-    "EMPTY": "Brak grafów. Utwórz pierwszy, aby zacząć."
+    "EMPTY": "Brak grafów. Utwórz pierwszy, aby zacząć.",
+    "COLLECTIONS": "Kolekcje"
   },
   "EXAM": {
     "STARTS_AT": "Test rozpocznie się",
@@ -951,7 +970,19 @@
     "TO_CLOSE": "do zamknięcia",
     "NEEDS_INPUT_TITLE": "Twój program czeka na dane wejściowe",
     "NEEDS_INPUT_TEXT": "Wywołał input(), ale nie było czego wczytać. Wpisz wartości (po jednej w wierszu) w polu stdin poniżej i uruchom ponownie.",
-    "RUN_ERROR_TITLE": "Program zakończył się błędem"
+    "RUN_ERROR_TITLE": "Program zakończył się błędem",
+    "ALLOW_SUBMIT": "Zezwól studentom na przesyłanie rozwiązań",
+    "ALLOW_SUBMIT_OFF_HINT": "Przycisk „Wyślij” jest ukryty dla studentów: mogą pisać i uruchamiać kod, ale nic nie jest oceniane.",
+    "PROBLEM_SUBMITTED": "Wysłano. Tego kodu nie można już edytować.",
+    "CONFIRM_TITLE": "Wysłać to rozwiązanie?",
+    "CONFIRM_TEXT": "Po wysłaniu kod tego zadania nie będzie mógł być już edytowany.",
+    "CONFIRM_CANCEL": "Wróć do edycji",
+    "CONFIRM_OK": "Wyślij",
+    "LOCKED_CODE_LABEL": "Kod stały (tylko do odczytu dla studentów)",
+    "LOCKED_CODE_HINT": "Opcjonalne. Studenci widzą ten kod, ale nie mogą go zmienić. Przy uruchomieniu jest łączony z ich kodem, np. wczytuje dane i wywołuje funkcję, którą student ma napisać.",
+    "LOCKED_FIRST": "Umieść kod stały przed kodem studenta (domyślnie: po nim)",
+    "LOCKED_CODE": "Kod stały (tylko do odczytu)",
+    "YOUR_CODE": "Twój kod"
   },
   "ARTICLES": {
     "TITLE": "Artykuły",
@@ -1015,5 +1046,24 @@
     "OFF": "wyłączona",
     "EMPTY": "Brak flag funkcji.",
     "ERROR": "Nie udało się zmienić flagi."
+  },
+  "GRAPH_COLLECTIONS": {
+    "TITLE": "Kolekcje grafów",
+    "HINT": "Kolekcja to zestaw grafów rozgrywanych w Graphle jeden po drugim. Gracze dostają tylko te grafy, do których już mają dostęp.",
+    "NEW": "Nowa kolekcja",
+    "EDIT": "Edytuj kolekcję",
+    "EMPTY": "Brak kolekcji.",
+    "GRAPHS": "grafów",
+    "NAME": "Nazwa",
+    "NAME_PLACEHOLDER": "np. Biologia komórki",
+    "PLAY_ORDER": "Grafy (kolejność gry)",
+    "NO_GRAPHS": "Nie dodano jeszcze grafów.",
+    "PICK": "Wybierz graf…",
+    "ADD": "Dodaj",
+    "CANCEL": "Anuluj",
+    "SAVE": "Zapisz",
+    "NEED_NAME": "Nadaj kolekcji nazwę.",
+    "ERR_SAVE": "Nie udało się zapisać kolekcji.",
+    "CONFIRM_DELETE": "Usunąć tę kolekcję? Same grafy zostaną zachowane."
   }
 }

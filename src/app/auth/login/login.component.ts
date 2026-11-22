@@ -17,6 +17,7 @@ export class LoginComponent implements OnInit {
   confirmPassword = '';
   error = '';
   loading = false;
+  sessionExpired = false;
 
   private returnUrl = '/home';
 
@@ -30,6 +31,7 @@ export class LoginComponent implements OnInit {
       return;
     }
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] ?? '/home';
+    this.sessionExpired = this.route.snapshot.queryParams['expired'] === '1';
   }
 
   submit(): void {

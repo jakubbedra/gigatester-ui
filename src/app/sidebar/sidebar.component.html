@@ -48,6 +48,9 @@
       <li class="home-link-item" *ngIf="todoEnabled">
         <a routerLink="/todos" class="home-link">✅ {{ 'SIDEBAR.TODOS' | translate }}</a>
       </li>
+      <li class="home-link-item barka-gier-item" *ngIf="easter2137.visible$ | async">
+        <a [href]="easter2137.barkaUrl" target="_blank" rel="noopener" class="home-link barka-gier-link">⛵ Barka gier</a>
+      </li>
       <li class="admin-links" *ngIf="isModerator">
         <span class="admin-link" (click)="navigateToSubjectGroups($event)">{{ 'SIDEBAR.GROUPS' | translate }}</span>
         <span class="admin-link" (click)="navigateToAdminSubjects()">{{ 'SIDEBAR.SUBJECTS' | translate }}</span>
@@ -57,6 +60,7 @@
         <span class="admin-link" *ngIf="isAdmin" (click)="navigateToRoles()">{{ 'SIDEBAR.ROLES' | translate }}</span>
         <span class="admin-link" *ngIf="isAdmin" routerLink="/admin/feature-flags">🚩 {{ 'SIDEBAR.FEATURE_FLAGS' | translate }}</span>
         <span class="admin-link" (click)="navigateToGraphs()">{{ 'SIDEBAR.GRAPHS' | translate }}</span>
+        <span class="admin-link" routerLink="/admin/graph-collections">🗂️ {{ 'SIDEBAR.GRAPH_COLLECTIONS' | translate }}</span>
         <span class="admin-link" (click)="navigateToCodingTasks()">{{ 'SIDEBAR.CODING' | translate }}</span>
         <span class="admin-link" (click)="navigateToArticles()">{{ 'SIDEBAR.ARTICLES' | translate }}</span>
         <span class="admin-link" routerLink="/admin/ai-generator">✨ {{ 'SIDEBAR.AI_GENERATOR' | translate }}</span>

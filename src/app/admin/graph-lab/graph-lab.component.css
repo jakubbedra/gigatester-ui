@@ -378,3 +378,5 @@
   padding: 2px 4px;
 }
 .saved-graph-delete:hover { color: #f05050; }
+
+.bg-upload { cursor: pointer; text-align: center; display: inline-block; }
