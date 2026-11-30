@@ -473,3 +473,18 @@
   0%, 100% { text-shadow: 0 0 4px rgba(245, 197, 66, 0.3); }
   50% { text-shadow: 0 0 12px rgba(245, 197, 66, 0.9); }
 }
+
+/* Subject row: caret toggles, name opens the subject page */
+.menu-title.subject { display: flex; align-items: center; gap: 4px; }
+.subject-caret { background: transparent; border: none; color: inherit; cursor: pointer; padding: 0 4px; font-size: 11px; opacity: .7; }
+.subject-caret:hover { opacity: 1; }
+.subject-link { color: inherit; text-decoration: none; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subject-link:hover { text-decoration: underline; }
+.subject-link.active { color: var(--c-9b8ff5, #9b8ff5); font-weight: 700; }
+
+/* Streak not yet extended today: dimmed flame + gentle pulse and a hint */
+.streak-display.pending .streak-fire { filter: grayscale(1); opacity: .55; animation: streak-pulse 2s ease-in-out infinite; }
+.streak-display.pending .streak-count { opacity: .6; }
+@keyframes streak-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+.streak-check { color: #4ade80; font-weight: 700; font-size: 13px; }
+.streak-pending-hint { font-size: 11px; color: #fbbf24; margin-top: 4px; text-align: center; padding: 0 12px; line-height: 1.3; }

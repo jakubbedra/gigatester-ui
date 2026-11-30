@@ -67,6 +67,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
   favourites: Item[] = [];
   openMenuId: string | null = null;
   currentStreak = 0;
+  /** False until some activity counts today; the flame is dimmed as a reminder. */
+  streakDoneToday = true;
   longestStreak = 0;
   inboxRequests: InboxRequest[] = [];
   inboxLoading = false;
@@ -255,7 +257,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   private refreshStreak() {
     this.streakService.getStreak().subscribe(s => {
-      this.currentStreak = s.currentStreak;
+      this.streakDoneToday = s.activeToday ?? true;
+      this.currentStreak = s.streakAlive === false ? 0 : s.currentStreak;
       this.longestStreak = s.longestStreak;
     });
   }

@@ -250,6 +250,8 @@ export interface SubjectRequest {
     graphs: string[];
     codingTasks?: string[];
     articles?: string[];
+    /** '' resets to the default layout; omitted keeps the current one. */
+    layout?: string;
 }
 
 export interface CommentResponse {
@@ -280,6 +282,8 @@ export interface SubjectResponse {
     id: string;
     name: string;
     description: string | null;
+    /** JSON of custom sections/folders; null = default per-type sections. */
+    layout?: string | null;
     difficulty: number;
     tests: string[];
     crosswords: string[];

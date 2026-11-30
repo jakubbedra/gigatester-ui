@@ -15,7 +15,7 @@
 
     <h1 class="title">{{ article.name }}</h1>
 
-    <div class="content" [innerHTML]="article.content | articleHtml"></div>
+    <div class="content" [innerHTML]="article.content | articleHtml: article.format"></div>
     <p class="muted" *ngIf="!article.content">{{ 'ARTICLES.EMPTY_CONTENT' | translate }}</p>
 
     <div class="practice" *ngIf="article.relatedTestId">

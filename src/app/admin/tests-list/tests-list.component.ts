@@ -16,6 +16,13 @@ import { SidebarRefreshService } from '../../service/sidebar-refresh.service';
 import { CommentResponse, TestSummaryResponse, CrosswordSummaryResponse, SubjectAuthor, Permission } from '../../models/models.d';
 import { AuthorCandidate } from '../../service/subject.service';
 
+type ItemKind = 'test' | 'crossword' | 'graph' | 'article' | 'coding';
+interface LayoutItem { type: 'item'; kind: ItemKind; id: string; }
+interface LayoutFolder { type: 'folder'; id: string; name: string; children: LayoutEntry[]; }
+type LayoutEntry = LayoutItem | LayoutFolder;
+interface LayoutSection { id: string; name: string; children: LayoutEntry[]; }
+interface ItemInfo { name: string; icon: string; draft: boolean; }
+
 @Component({
   selector: 'app-tests-list',
   templateUrl: './tests-list.component.html',
@@ -213,6 +220,7 @@ export class TestsListComponent implements OnInit {
           this.subjectGraphIds = subject.graphs ?? [];
           this.subjectCodingIds = subject.codingTasks ?? [];
           this.subjectArticleIds = subject.articles ?? [];
+          this.parseLayout(subject.layout);
           this.comments = subject.comments ?? [];
           this.subjectAuthors = subject.authors ?? [];
           const tests$ = subject.tests.length
@@ -633,5 +641,269 @@ export class TestsListComponent implements OnInit {
 
   goBack() {
     this.router.navigate(['/home']);
+  }
+
+  // ── Custom layout: sections and folders of mixed items ──
+
+  /** Null = the default per-type sections. */
+  layoutSections: LayoutSection[] | null = null;
+  layoutEditing = false;
+  savingLayout = false;
+  openFolders = new Set<string>();
+  private dragEntry: LayoutEntry | null = null;
+  private placed = new Set<string>();
+  private layoutBackup: string | null = null;
+
+  private parseLayout(json: string | null | undefined) {
+    this.layoutSections = null;
+    if (json) {
+      try {
+        const parsed = JSON.parse(json);
+        if (Array.isArray(parsed?.sections)) this.layoutSections = parsed.sections;
+      } catch { /* broken layout: fall back to default */ }
+    }
+    this.refreshPlaced();
+  }
+
+  private newId(): string {
+    return Math.random().toString(36).slice(2, 10);
+  }
+
+  private key(kind: ItemKind, id: string) { return kind + ':' + id; }
+
+  private refreshPlaced() {
+    this.placed.clear();
+    const walk = (list: LayoutEntry[]): void => list.forEach(e =>
+      e.type === 'item' ? this.placed.add(this.key(e.kind, e.id)) : walk(e.children));
+    (this.layoutSections ?? []).forEach(s => walk(s.children));
+  }
+
+  /** Items of a type not placed in any custom section; these keep showing in the default sections. */
+  free<T extends { id: string }>(items: T[], kind: ItemKind): T[] {
+    return this.placed.size ? items.filter(i => !this.placed.has(this.key(kind, i.id))) : items;
+  }
+
+  get hasCustomLayout(): boolean {
+    return !!this.layoutSections && this.layoutSections.length > 0;
+  }
+
+  itemInfo(e: LayoutItem): ItemInfo | null {
+    switch (e.kind) {
+      case 'test': { const x = this.tests.find(t => t.id === e.id); return x ? { name: x.name, icon: '📝', draft: false } : null; }
+      case 'crossword': { const x = this.crosswords.find(t => t.id === e.id); return x ? { name: x.name, icon: '🔠', draft: false } : null; }
+      case 'graph': { const x = this.graphs.find(t => t.id === e.id); return x ? { name: x.name, icon: '🕸️', draft: false } : null; }
+      case 'article': { const x = this.articles.find(t => t.id === e.id); return x ? { name: x.name, icon: '📄', draft: !x.published } : null; }
+      case 'coding': { const x = this.codingTasks.find(t => t.id === e.id); return x ? { name: x.name, icon: '💻', draft: false } : null; }
+    }
+    return null;
+  }
+
+  openItem(e: LayoutItem) {
+    if (this.layoutEditing) return;
+    switch (e.kind) {
+      case 'test': return this.openTest(e.id);
+      case 'crossword': return this.openCrossword(e.id);
+      case 'graph': return this.openGraph(e.id);
+      case 'article': return this.openArticle(e.id);
+      case 'coding': return this.openCoding(e.id);
+    }
+  }
+
+  canEditItem(kind: ItemKind): boolean {
+    switch (kind) {
+      case 'test': return this.canModifyTests;
+      case 'crossword': return this.canModifyCrosswords;
+      case 'graph': return this.canModifyGraphs;
+      case 'article': return this.canModifyArticles;
+      case 'coding': return this.canModifyCoding;
+    }
+    return false;
+  }
+
+  editItem(event: Event, e: LayoutItem) {
+    switch (e.kind) {
+      case 'test': return this.edit(event, e.id);
+      case 'crossword': return this.editCrossword(event, e.id);
+      case 'graph': return this.editGraph(event, e.id);
+      case 'article': return this.editArticle(event, e.id);
+      case 'coding': return this.editCoding(event, e.id);
+    }
+  }
+
+  /** Unplaced items, for the "add to section" picker. */
+  get unplacedOptions(): { value: string; label: string }[] {
+    const out: { value: string; label: string }[] = [];
+    const add = (kind: ItemKind, icon: string, items: { id: string; name: string }[]) =>
+      this.free(items, kind).forEach(i => out.push({ value: this.key(kind, i.id), label: icon + ' ' + i.name }));
+    add('test', '📝', this.tests);
+    add('crossword', '🔠', this.crosswords);
+    add('graph', '🕸️', this.graphs);
+    add('article', '📄', this.articles);
+    add('coding', '💻', this.codingTasks);
+    return out;
+  }
+
+  folderCount(f: LayoutFolder): number {
+    return f.children.reduce((n, e) => n + (e.type === 'item' ? (this.itemInfo(e) ? 1 : 0) : this.folderCount(e)), 0);
+  }
+
+  /** Sections/folders with nothing visible are hidden from students. */
+  hasVisible(list: LayoutEntry[]): boolean {
+    return list.some(e => e.type === 'item' ? !!this.itemInfo(e) : this.hasVisible(e.children));
+  }
+
+  toggleFolder(f: LayoutFolder) {
+    if (this.openFolders.has(f.id)) this.openFolders.delete(f.id); else this.openFolders.add(f.id);
+  }
+
+  startLayoutEdit() {
+    this.layoutBackup = JSON.stringify(this.layoutSections);
+    if (!this.layoutSections) this.layoutSections = [];
+    this.layoutEditing = true;
+    this.refreshPlaced();
+  }
+
+  cancelLayoutEdit() {
+    this.layoutEditing = false;
+    this.layoutSections = this.layoutBackup ? JSON.parse(this.layoutBackup) : null;
+    this.refreshPlaced();
+  }
+
+  addSection() {
+    this.layoutSections = [...(this.layoutSections ?? []),
+      { id: this.newId(), name: this.translate.instant('TESTS_LIST.LAYOUT_NEW_SECTION'), children: [] }];
+  }
+
+  moveSection(index: number, dir: -1 | 1) {
+    const list = this.layoutSections!;
+    const t = index + dir;
+    if (t < 0 || t >= list.length) return;
+    [list[index], list[t]] = [list[t], list[index]];
+  }
+
+  deleteSection(index: number) {
+    if (!confirm(this.translate.instant('TESTS_LIST.LAYOUT_CONFIRM_DELETE_SECTION'))) return;
+    this.layoutSections!.splice(index, 1);
+    this.refreshPlaced();
+  }
+
+  addFolder(list: LayoutEntry[]) {
+    const f: LayoutFolder = { type: 'folder', id: this.newId(), name: this.translate.instant('TESTS_LIST.LAYOUT_NEW_FOLDER'), children: [] };
+    list.push(f);
+    this.openFolders.add(f.id);
+  }
+
+  addFromSelect(list: LayoutEntry[], event: Event) {
+    const select = event.target as HTMLSelectElement;
+    const [kind, id] = select.value.split(':');
+    select.value = '';
+    if (!kind || !id) return;
+    list.push({ type: 'item', kind: kind as ItemKind, id });
+    this.refreshPlaced();
+  }
+
+  /** Removes an entry; its items go back to the default sections. */
+  removeEntry(list: LayoutEntry[], index: number) {
+    const e = list[index];
+    if (e.type === 'folder' && e.children.length && !confirm(this.translate.instant('TESTS_LIST.LAYOUT_CONFIRM_DELETE_FOLDER'))) return;
+    list.splice(index, 1);
+    this.refreshPlaced();
+  }
+
+  /** Drag source: a layout entry, or a card from the default sections. */
+  onDragStart(event: DragEvent, e: LayoutEntry) {
+    if (!this.layoutEditing) { event.preventDefault(); return; }
+    event.stopPropagation();
+    this.dragEntry = e;
+    event.dataTransfer?.setData('text/plain', e.type === 'item' ? e.id : e.name);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+
+  dragItem(event: DragEvent, kind: ItemKind, id: string) {
+    this.onDragStart(event, { type: 'item', kind, id });
+  }
+
+  onDragOver(event: DragEvent) {
+    if (this.layoutEditing && this.dragEntry) event.preventDefault();
+  }
+
+  /** Drop before position index of list (index = length appends). */
+  onDrop(event: DragEvent, list: LayoutEntry[], index: number) {
+    event.preventDefault();
+    event.stopPropagation();
+    const e = this.dragEntry;
+    this.dragEntry = null;
+    if (!e || !this.layoutSections) return;
+    if (e.type === 'folder' && (e.children === list || this.folderContains(e, list))) return;
+    const found = this.locate(e);
+    let entry: LayoutEntry = e;
+    if (found) {
+      found.list.splice(found.index, 1);
+      if (found.list === list && found.index < index) index--;
+      entry = found.entry;
+    }
+    list.splice(Math.max(0, Math.min(index, list.length)), 0, entry);
+    this.refreshPlaced();
+  }
+
+  onDropIntoFolder(event: DragEvent, f: LayoutFolder) {
+    if (this.dragEntry === f) { event.preventDefault(); event.stopPropagation(); this.dragEntry = null; return; }
+    this.onDrop(event, f.children, f.children.length);
+  }
+
+  /** Dropping a placed item onto the default sections takes it out of the layout. */
+  onDropToDefault(event: DragEvent) {
+    event.preventDefault();
+    const e = this.dragEntry;
+    this.dragEntry = null;
+    if (!e || e.type !== 'item') return;
+    const found = this.locate(e);
+    if (found) { found.list.splice(found.index, 1); this.refreshPlaced(); }
+  }
+
+  private folderContains(f: LayoutFolder, list: LayoutEntry[]): boolean {
+    return f.children.some(c => c.type === 'folder' && (c.children === list || this.folderContains(c, list)));
+  }
+
+  private locate(target: LayoutEntry): { list: LayoutEntry[]; index: number; entry: LayoutEntry } | null {
+    const same = (e: LayoutEntry) => target.type === 'item'
+      ? e.type === 'item' && e.kind === target.kind && e.id === target.id
+      : e === target;
+    const walk = (list: LayoutEntry[]): { list: LayoutEntry[]; index: number; entry: LayoutEntry } | null => {
+      for (let i = 0; i < list.length; i++) {
+        if (same(list[i])) return { list, index: i, entry: list[i] };
+        const c = list[i];
+        if (c.type === 'folder') { const r = walk(c.children); if (r) return r; }
+      }
+      return null;
+    };
+    for (const s of this.layoutSections ?? []) { const r = walk(s.children); if (r) return r; }
+    return null;
+  }
+
+  saveLayout(reset = false) {
+    if (!this.subjectId || !this.subjectName) return;
+    if (reset && !confirm(this.translate.instant('TESTS_LIST.LAYOUT_CONFIRM_RESET'))) return;
+    const layout = reset || !this.layoutSections?.length ? '' : JSON.stringify({ version: 1, sections: this.layoutSections });
+    this.savingLayout = true;
+    this.subjectsService.updateSubject(this.subjectId, {
+      name: this.subjectName,
+      description: this.subjectDescription ?? '',
+      difficulty: this.subjectDifficulty,
+      tests: this.subjectTestIds,
+      crosswords: this.subjectCrosswordIds,
+      graphs: this.subjectGraphIds,
+      codingTasks: this.subjectCodingIds,
+      articles: this.subjectArticleIds,
+      layout
+    }).subscribe({
+      next: () => {
+        this.savingLayout = false;
+        this.layoutEditing = false;
+        if (!layout) this.layoutSections = null;
+        this.refreshPlaced();
+      },
+      error: () => { this.savingLayout = false; alert(this.translate.instant('TESTS_LIST.LAYOUT_SAVE_ERROR')); }
+    });
   }
 }

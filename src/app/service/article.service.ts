@@ -9,10 +9,13 @@ export interface ArticleSummary {
   published: boolean;
 }
 
+export type ArticleFormat = 'HTML' | 'MARKDOWN';
+
 export interface Article {
   id: string;
   name: string;
   content: string | null;
+  format?: ArticleFormat;
   published: boolean;
   relatedTestId: string | null;
   relatedTestName: string | null;
@@ -24,6 +27,7 @@ export interface Article {
 export interface ArticleRequest {
   name: string;
   content: string;
+  format?: ArticleFormat;
   published: boolean;
   relatedTestId: string | null;
 }

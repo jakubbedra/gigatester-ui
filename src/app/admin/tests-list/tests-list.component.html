@@ -96,13 +96,113 @@
 
   </div>
 
+  <!-- Custom layout: sections of mixed items and folders -->
+  <div class="layout-toolbar" *ngIf="subjectId && canModify">
+    <ng-container *ngIf="!layoutEditing">
+      <button type="button" class="btn-secondary-sm" (click)="startLayoutEdit()">🧩 {{ 'TESTS_LIST.LAYOUT_EDIT' | translate }}</button>
+    </ng-container>
+    <ng-container *ngIf="layoutEditing">
+      <span class="layout-hint-inline">{{ 'TESTS_LIST.LAYOUT_DRAG_HINT' | translate }}</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn-secondary-sm" (click)="addSection()">+ {{ 'TESTS_LIST.LAYOUT_ADD_SECTION' | translate }}</button>
+      <button type="button" class="btn-secondary-sm danger" (click)="saveLayout(true)" [disabled]="savingLayout">{{ 'TESTS_LIST.LAYOUT_RESET' | translate }}</button>
+      <button type="button" class="btn-secondary-sm" (click)="cancelLayoutEdit()">{{ 'TESTS_LIST.CANCEL' | translate }}</button>
+      <button type="button" class="btn-primary-sm" (click)="saveLayout()" [disabled]="savingLayout">{{ 'TESTS_LIST.LAYOUT_SAVE' | translate }}</button>
+    </ng-container>
+  </div>
+
+  <ng-container *ngIf="subjectId && layoutSections">
+    <ng-container *ngFor="let section of layoutSections; let si = index; let first = first; let last = last">
+      <ng-container *ngIf="layoutEditing || hasVisible(section.children)">
+        <div class="section-head">
+          <input *ngIf="layoutEditing" class="section-name-input" [(ngModel)]="section.name" />
+          <div *ngIf="!layoutEditing" class="section-label">{{ section.name }}</div>
+          <div class="section-tools" *ngIf="layoutEditing">
+            <button type="button" class="mini" [disabled]="first" (click)="moveSection(si, -1)">▲</button>
+            <button type="button" class="mini" [disabled]="last" (click)="moveSection(si, 1)">▼</button>
+            <button type="button" class="mini danger" (click)="deleteSection(si)">✕</button>
+          </div>
+        </div>
+        <div class="grid" [class.drop-zone]="layoutEditing" (dragover)="onDragOver($event)" (drop)="onDrop($event, section.children, section.children.length)">
+          <ng-container *ngTemplateOutlet="entriesTpl; context: { list: section.children }"></ng-container>
+          <ng-container *ngIf="layoutEditing">
+            <ng-container *ngTemplateOutlet="addTpl; context: { list: section.children }"></ng-container>
+          </ng-container>
+        </div>
+      </ng-container>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #entriesTpl let-list="list">
+    <ng-container *ngFor="let e of list; let i = index">
+      <ng-container *ngIf="e.type === 'item'">
+        <div class="card" *ngIf="itemInfo(e) as info" [class.editing]="layoutEditing"
+             [draggable]="layoutEditing" (dragstart)="onDragStart($event, e)"
+             (dragover)="onDragOver($event)" (drop)="onDrop($event, list, i)" (click)="openItem(e)">
+          <div class="card-body">
+            <div class="card-icon">{{ info.icon }}</div>
+            <div class="card-name">{{ info.name }}</div>
+            <div class="draft-chip" *ngIf="info.draft">{{ 'ARTICLES.DRAFT' | translate }}</div>
+          </div>
+          <button type="button" *ngIf="layoutEditing" class="card-unplace" (click)="$event.stopPropagation(); removeEntry(list, i)" [title]="'TESTS_LIST.LAYOUT_REMOVE' | translate">✕</button>
+          <div class="context-wrapper" *ngIf="!layoutEditing && canEditItem(e.kind)" (click)="stopPropagation($event)">
+            <button class="ctx-btn" (click)="toggleMenu($event, 'lay-' + e.kind + e.id)">···</button>
+            <div class="ctx-menu" *ngIf="openMenuId === 'lay-' + e.kind + e.id">
+              <button (click)="editItem($event, e)">{{ 'SIDEBAR.EDIT' | translate }}</button>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="e.type === 'folder' && (layoutEditing || hasVisible(e.children))">
+        <div class="card folder-card" [class.open]="openFolders.has(e.id)" [class.editing]="layoutEditing"
+             [draggable]="layoutEditing" (dragstart)="onDragStart($event, e)"
+             (dragover)="onDragOver($event)" (drop)="onDropIntoFolder($event, e)" (click)="toggleFolder(e)">
+          <div class="card-body">
+            <div class="card-icon">{{ openFolders.has(e.id) ? '📂' : '📁' }}</div>
+            <input *ngIf="layoutEditing" class="folder-name-input" [(ngModel)]="e.name" (click)="$event.stopPropagation()" draggable="false" />
+            <div *ngIf="!layoutEditing" class="card-name">{{ e.name }}</div>
+            <div class="folder-count">{{ folderCount(e) }}</div>
+          </div>
+          <button type="button" *ngIf="layoutEditing" class="card-unplace" (click)="$event.stopPropagation(); removeEntry(list, i)" [title]="'TESTS_LIST.LAYOUT_REMOVE' | translate">✕</button>
+        </div>
+        <div class="folder-panel" *ngIf="openFolders.has(e.id)">
+          <div class="folder-panel-head">
+            <span>📂 {{ e.name }}</span>
+            <button type="button" class="mini" (click)="toggleFolder(e)">✕</button>
+          </div>
+          <div class="grid" [class.drop-zone]="layoutEditing" (dragover)="onDragOver($event)" (drop)="onDrop($event, e.children, e.children.length)">
+            <ng-container *ngTemplateOutlet="entriesTpl; context: { list: e.children }"></ng-container>
+            <ng-container *ngIf="layoutEditing">
+              <ng-container *ngTemplateOutlet="addTpl; context: { list: e.children }"></ng-container>
+            </ng-container>
+            <div class="empty-inline" *ngIf="!layoutEditing && e.children.length === 0">{{ 'TESTS_LIST.LAYOUT_EMPTY_FOLDER' | translate }}</div>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #addTpl let-list="list">
+    <div class="card card-add layout-add" (click)="stopPropagation($event)">
+      <div class="card-body">
+        <select class="layout-select" (change)="addFromSelect(list, $event)">
+          <option value="">+ {{ 'TESTS_LIST.LAYOUT_ADD_ITEM' | translate }}</option>
+          <option *ngFor="let o of unplacedOptions" [value]="o.value">{{ o.label }}</option>
+        </select>
+        <button type="button" class="btn-secondary-sm" (click)="addFolder(list)">📁 {{ 'TESTS_LIST.LAYOUT_ADD_FOLDER' | translate }}</button>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="default-sections" [class.drop-zone]="layoutEditing" (dragover)="onDragOver($event)" (drop)="onDropToDefault($event)">
+  <div class="layout-hint" *ngIf="layoutEditing">{{ 'TESTS_LIST.LAYOUT_UNPLACED_HINT' | translate }}</div>
   <!-- Tests -->
-  <div class="section-head" *ngIf="subjectId && (tests.length > 0 || isStaff)">
+  <div class="section-head" *ngIf="subjectId && (free(tests, 'test').length > 0 || isStaff)">
     <div class="section-label">{{ 'TESTS_LIST.TITLE' | translate }}</div>
   </div>
-  <div class="empty-inline" *ngIf="subjectId && isStaff && tests.length === 0">{{ 'TESTS_LIST.NO_TESTS_SUBJECT' | translate }}</div>
-  <div class="grid" *ngIf="tests.length > 0 || (subjectId && canModifyTests); else emptyTests">
-    <div class="card" *ngFor="let test of tests" (click)="openTest(test.id)">
+  <div class="empty-inline" *ngIf="subjectId && isStaff && free(tests, 'test').length === 0">{{ 'TESTS_LIST.NO_TESTS_SUBJECT' | translate }}</div>
+  <div class="grid" *ngIf="free(tests, 'test').length > 0 || (subjectId && canModifyTests); else emptyTests">
+    <div class="card" *ngFor="let test of free(tests, 'test')" (click)="openTest(test.id)" [draggable]="layoutEditing" (dragstart)="dragItem($event, 'test', test.id)">
       <div class="card-body">
         <div class="card-icon">📝</div>
         <div class="card-name">{{ test.name }}</div>
@@ -131,13 +231,13 @@
   </ng-template>
 
   <!-- Crosswords (subject view only) -->
-  <ng-container *ngIf="subjectId && (crosswords.length > 0 || isStaff)">
+  <ng-container *ngIf="subjectId && (free(crosswords, 'crossword').length > 0 || isStaff)">
     <div class="section-head">
       <div class="section-label">{{ 'TESTS_LIST.CROSSWORDS' | translate }}</div>
     </div>
-    <div class="empty-inline" *ngIf="isStaff && crosswords.length === 0">{{ 'TESTS_LIST.NO_CROSSWORDS_SUBJECT' | translate }}</div>
-    <div class="grid" *ngIf="crosswords.length > 0 || (subjectId && canModifyCrosswords); else emptyCrosswords">
-      <div class="card" *ngFor="let cw of crosswords" (click)="openCrossword(cw.id)">
+    <div class="empty-inline" *ngIf="isStaff && free(crosswords, 'crossword').length === 0">{{ 'TESTS_LIST.NO_CROSSWORDS_SUBJECT' | translate }}</div>
+    <div class="grid" *ngIf="free(crosswords, 'crossword').length > 0 || (subjectId && canModifyCrosswords); else emptyCrosswords">
+      <div class="card" *ngFor="let cw of free(crosswords, 'crossword')" (click)="openCrossword(cw.id)" [draggable]="layoutEditing" (dragstart)="dragItem($event, 'crossword', cw.id)">
         <div class="card-body">
           <div class="card-icon">🔠</div>
           <div class="card-name">{{ cw.name }}</div>
@@ -163,13 +263,13 @@
   </ng-container>
 
   <!-- Graphs (subject view only) -->
-  <ng-container *ngIf="subjectId && (graphs.length > 0 || isStaff)">
+  <ng-container *ngIf="subjectId && (free(graphs, 'graph').length > 0 || isStaff)">
     <div class="section-head">
       <div class="section-label">{{ 'TESTS_LIST.GRAPHS' | translate }}</div>
     </div>
-    <div class="empty-inline" *ngIf="isStaff && graphs.length === 0">{{ 'TESTS_LIST.NO_GRAPHS_SUBJECT' | translate }}</div>
-    <div class="grid" *ngIf="graphs.length > 0 || (subjectId && canModifyGraphs); else emptyGraphs">
-      <div class="card" *ngFor="let g of graphs" (click)="openGraph(g.id)">
+    <div class="empty-inline" *ngIf="isStaff && free(graphs, 'graph').length === 0">{{ 'TESTS_LIST.NO_GRAPHS_SUBJECT' | translate }}</div>
+    <div class="grid" *ngIf="free(graphs, 'graph').length > 0 || (subjectId && canModifyGraphs); else emptyGraphs">
+      <div class="card" *ngFor="let g of free(graphs, 'graph')" (click)="openGraph(g.id)" [draggable]="layoutEditing" (dragstart)="dragItem($event, 'graph', g.id)">
         <div class="card-body">
           <div class="card-icon">🕸️</div>
           <div class="card-name">{{ g.name }}</div>
@@ -195,13 +295,13 @@
   </ng-container>
 
   <!-- Articles (subject view only) -->
-  <ng-container *ngIf="subjectId && (articles.length > 0 || isStaff)">
+  <ng-container *ngIf="subjectId && (free(articles, 'article').length > 0 || isStaff)">
     <div class="section-head">
       <div class="section-label">{{ 'TESTS_LIST.ARTICLES' | translate }}</div>
     </div>
-    <div class="empty-inline" *ngIf="isStaff && articles.length === 0">{{ 'TESTS_LIST.NO_ARTICLES_SUBJECT' | translate }}</div>
-    <div class="grid" *ngIf="articles.length > 0 || canModifyArticles">
-      <div class="card" *ngFor="let x of articles" (click)="openArticle(x.id)">
+    <div class="empty-inline" *ngIf="isStaff && free(articles, 'article').length === 0">{{ 'TESTS_LIST.NO_ARTICLES_SUBJECT' | translate }}</div>
+    <div class="grid" *ngIf="free(articles, 'article').length > 0 || canModifyArticles">
+      <div class="card" *ngFor="let x of free(articles, 'article')" (click)="openArticle(x.id)" [draggable]="layoutEditing" (dragstart)="dragItem($event, 'article', x.id)">
         <div class="card-body">
           <div class="card-icon">📄</div>
           <div class="card-name">{{ x.name }}</div>
@@ -225,13 +325,13 @@
   </ng-container>
 
   <!-- Coding tasks (subject view only) -->
-  <ng-container *ngIf="subjectId && (codingTasks.length > 0 || isStaff)">
+  <ng-container *ngIf="subjectId && (free(codingTasks, 'coding').length > 0 || isStaff)">
     <div class="section-head">
       <div class="section-label">{{ 'TESTS_LIST.CODING' | translate }}</div>
     </div>
-    <div class="empty-inline" *ngIf="isStaff && codingTasks.length === 0">{{ 'TESTS_LIST.NO_CODING_SUBJECT' | translate }}</div>
-    <div class="grid" *ngIf="codingTasks.length > 0 || canModifyCoding">
-      <div class="card" *ngFor="let c of codingTasks" (click)="openCoding(c.id)">
+    <div class="empty-inline" *ngIf="isStaff && free(codingTasks, 'coding').length === 0">{{ 'TESTS_LIST.NO_CODING_SUBJECT' | translate }}</div>
+    <div class="grid" *ngIf="free(codingTasks, 'coding').length > 0 || canModifyCoding">
+      <div class="card" *ngFor="let c of free(codingTasks, 'coding')" (click)="openCoding(c.id)" [draggable]="layoutEditing" (dragstart)="dragItem($event, 'coding', c.id)">
         <div class="card-body">
           <div class="card-icon">💻</div>
           <div class="card-name">{{ c.name }}</div>
@@ -252,6 +352,8 @@
       </div>
     </div>
   </ng-container>
+
+  </div>
 
   <!-- Comments (subject view only) -->
   <ng-container *ngIf="subjectId">

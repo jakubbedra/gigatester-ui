@@ -14,10 +14,32 @@
     </div>
 
     <div class="field">
-      <label>{{ 'ARTICLES.CONTENT' | translate }}</label>
-      <quill-editor [(ngModel)]="content" [modules]="quillModules" [format]="'html'" (ngModelChange)="touched()"
-                    (onEditorCreated)="onEditorCreated($event)" class="quill"></quill-editor>
-      <p class="hint">{{ 'ARTICLES.CONTENT_HINT' | translate }}</p>
+      <div class="content-head">
+        <label>{{ 'ARTICLES.CONTENT' | translate }}</label>
+        <div class="format-tabs">
+          <button type="button" class="format-tab" [class.active]="format === 'HTML'" (click)="setFormat('HTML')">{{ 'ARTICLES.FORMAT_RICH' | translate }}</button>
+          <button type="button" class="format-tab" [class.active]="format === 'MARKDOWN'" (click)="setFormat('MARKDOWN')">Markdown</button>
+        </div>
+      </div>
+
+      <ng-container *ngIf="format === 'HTML'">
+        <quill-editor [(ngModel)]="content" [modules]="quillModules" [format]="'html'" (ngModelChange)="touched()"
+                      (onEditorCreated)="onEditorCreated($event)" class="quill"></quill-editor>
+        <p class="hint">{{ 'ARTICLES.CONTENT_HINT' | translate }}</p>
+      </ng-container>
+
+      <ng-container *ngIf="format === 'MARKDOWN'">
+        <div class="md-toolbar">
+          <button type="button" class="md-btn" (click)="insertMarkdownImage(mdArea)">🖼️ {{ 'ARTICLES.INSERT_IMAGE' | translate }}</button>
+          <label class="md-preview-toggle"><input type="checkbox" [(ngModel)]="showPreview" /> {{ 'ARTICLES.SHOW_PREVIEW' | translate }}</label>
+        </div>
+        <div class="md-split" [class.single]="!showPreview">
+          <textarea #mdArea class="md-input" spellcheck="false" [(ngModel)]="content" (ngModelChange)="touched()"
+                    [placeholder]="'ARTICLES.MARKDOWN_PLACEHOLDER' | translate"></textarea>
+          <div class="md-preview content" *ngIf="showPreview" [innerHTML]="content | articleHtml: 'MARKDOWN'"></div>
+        </div>
+        <p class="hint">{{ 'ARTICLES.MARKDOWN_HINT' | translate }}</p>
+      </ng-container>
       <p class="hint uploading" *ngIf="uploading">⏳ {{ 'ARTICLES.UPLOADING' | translate }}</p>
       <p class="err" *ngIf="error === 'image'">{{ 'ARTICLES.IMAGE_ERROR' | translate }}</p>
     </div>

@@ -17,7 +17,7 @@
     <div class="ref-body" #body>
       <p class="muted" *ngIf="loading">…</p>
       <p class="err" *ngIf="error">{{ 'ARTICLES.LOAD_ERROR' | translate }}</p>
-      <div class="content" *ngIf="article" [innerHTML]="article.content | articleHtml"></div>
+      <div class="content" *ngIf="article" [innerHTML]="article.content | articleHtml: article.format"></div>
     </div>
   </div>
 </div>

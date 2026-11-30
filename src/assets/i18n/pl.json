@@ -29,7 +29,11 @@
     "ARTICLES": "Artykuły",
     "TODOS": "Do zrobienia",
     "FEATURE_FLAGS": "Feature flagi",
-    "GRAPH_COLLECTIONS": "Kolekcje grafów"
+    "GRAPH_COLLECTIONS": "Kolekcje grafów",
+    "OPEN_SUBJECT": "Otwórz stronę przedmiotu",
+    "STREAK_DONE": "Seria przedłużona dzisiaj",
+    "STREAK_PENDING": "Seria nieprzedłużona dzisiaj — zrób dowolną aktywność!",
+    "STREAK_START": "Zrób dziś dowolną aktywność, by zacząć serię"
   },
   "LOGIN": {
     "SIGN_IN": "Zaloguj się",
@@ -387,7 +391,23 @@
     "NO_CODING_SUBJECT": "Brak zadań programistycznych przypisanych do tego przedmiotu.",
     "ARTICLES": "Artykuły",
     "NEW_ARTICLE": "Nowy artykuł",
-    "NO_ARTICLES_SUBJECT": "Brak artykułów przypisanych do tego przedmiotu."
+    "NO_ARTICLES_SUBJECT": "Brak artykułów przypisanych do tego przedmiotu.",
+    "LAYOUT_EDIT": "Dostosuj układ",
+    "LAYOUT_DRAG_HINT": "Przeciągaj karty między sekcjami i do folderów.",
+    "LAYOUT_ADD_SECTION": "Sekcja",
+    "LAYOUT_RESET": "Przywróć domyślny",
+    "LAYOUT_SAVE": "Zapisz układ",
+    "LAYOUT_NEW_SECTION": "Nowa sekcja",
+    "LAYOUT_NEW_FOLDER": "Nowy folder",
+    "LAYOUT_ADD_ITEM": "Dodaj element…",
+    "LAYOUT_ADD_FOLDER": "Folder",
+    "LAYOUT_REMOVE": "Usuń z tej sekcji",
+    "LAYOUT_EMPTY_FOLDER": "Ten folder jest pusty.",
+    "LAYOUT_UNPLACED_HINT": "Poza sekcjami — upuść tu kartę, aby wyjąć ją z sekcji.",
+    "LAYOUT_CONFIRM_DELETE_SECTION": "Usunąć tę sekcję? Jej elementy zostaną w przedmiocie.",
+    "LAYOUT_CONFIRM_DELETE_FOLDER": "Usunąć ten folder? Jego elementy zostaną w przedmiocie.",
+    "LAYOUT_CONFIRM_RESET": "Wrócić do domyślnego układu (sekcje według typu)?",
+    "LAYOUT_SAVE_ERROR": "Nie udało się zapisać układu."
   },
   "TEST_EDIT": {
     "BACK": "Testy",
@@ -1008,7 +1028,12 @@
     "MINUTES_READ": "min czytania",
     "EMPTY_CONTENT": "Ten artykuł nie ma jeszcze treści.",
     "LEARN_MORE": "Dowiedz się więcej",
-    "OPEN_NEW_TAB": "Otwórz w nowej karcie"
+    "OPEN_NEW_TAB": "Otwórz w nowej karcie",
+    "FORMAT_RICH": "Edytor tekstu",
+    "INSERT_IMAGE": "Wstaw obraz",
+    "SHOW_PREVIEW": "Podgląd",
+    "MARKDOWN_PLACEHOLDER": "# Nagłówek\n\nPisz tutaj w **Markdown**. Wzory też działają: $E = mc^2$",
+    "MARKDOWN_HINT": "Markdown: # nagłówki, **pogrubienie**, *kursywa*, listy, [linki](url), tabele, `kod`, > cytaty. Wzory LaTeX przez $...$ lub $$...$$. Zmiana formatu zostawia tekst bez zmian."
   },
   "TODOS": {
     "TITLE": "Moja lista zadań",

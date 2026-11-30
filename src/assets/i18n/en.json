@@ -29,7 +29,11 @@
     "ARTICLES": "Articles",
     "TODOS": "To-do",
     "FEATURE_FLAGS": "Feature flags",
-    "GRAPH_COLLECTIONS": "Graph collections"
+    "GRAPH_COLLECTIONS": "Graph collections",
+    "OPEN_SUBJECT": "Open subject page",
+    "STREAK_DONE": "Streak extended today",
+    "STREAK_PENDING": "Not extended today — do any activity to keep it!",
+    "STREAK_START": "Do any activity today to start a streak"
   },
   "LOGIN": {
     "SIGN_IN": "Sign in",
@@ -387,7 +391,23 @@
     "NO_CODING_SUBJECT": "No coding tasks assigned to this subject.",
     "ARTICLES": "Articles",
     "NEW_ARTICLE": "New article",
-    "NO_ARTICLES_SUBJECT": "No articles assigned to this subject."
+    "NO_ARTICLES_SUBJECT": "No articles assigned to this subject.",
+    "LAYOUT_EDIT": "Customize layout",
+    "LAYOUT_DRAG_HINT": "Drag cards between sections and onto folders.",
+    "LAYOUT_ADD_SECTION": "Section",
+    "LAYOUT_RESET": "Reset to default",
+    "LAYOUT_SAVE": "Save layout",
+    "LAYOUT_NEW_SECTION": "New section",
+    "LAYOUT_NEW_FOLDER": "New folder",
+    "LAYOUT_ADD_ITEM": "Add item…",
+    "LAYOUT_ADD_FOLDER": "Folder",
+    "LAYOUT_REMOVE": "Remove from this section",
+    "LAYOUT_EMPTY_FOLDER": "This folder is empty.",
+    "LAYOUT_UNPLACED_HINT": "Not placed in any section — drop a card here to take it out of a section.",
+    "LAYOUT_CONFIRM_DELETE_SECTION": "Delete this section? Its items stay in the subject.",
+    "LAYOUT_CONFIRM_DELETE_FOLDER": "Delete this folder? Its items stay in the subject.",
+    "LAYOUT_CONFIRM_RESET": "Go back to the default layout (sections per type)?",
+    "LAYOUT_SAVE_ERROR": "Could not save the layout."
   },
   "TEST_EDIT": {
     "BACK": "Tests",
@@ -1008,7 +1028,12 @@
     "MINUTES_READ": "min read",
     "EMPTY_CONTENT": "This article has no content yet.",
     "LEARN_MORE": "Learn more",
-    "OPEN_NEW_TAB": "Open in new tab"
+    "OPEN_NEW_TAB": "Open in new tab",
+    "FORMAT_RICH": "Rich text",
+    "INSERT_IMAGE": "Insert image",
+    "SHOW_PREVIEW": "Preview",
+    "MARKDOWN_PLACEHOLDER": "# Heading\n\nWrite **Markdown** here. Math works too: $E = mc^2$",
+    "MARKDOWN_HINT": "Markdown: # headings, **bold**, *italic*, lists, [links](url), tables, `code`, > quotes. LaTeX math with $...$ or $$...$$. Switching format keeps the text as it is."
   },
   "TODOS": {
     "TITLE": "My to-do list",

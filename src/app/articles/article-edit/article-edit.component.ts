@@ -20,6 +20,8 @@ export class ArticleEditComponent implements OnInit {
 
   name = '';
   content = '';
+  format: 'HTML' | 'MARKDOWN' = 'HTML';
+  showPreview = true;
   published = false;
   relatedTestId = '';
   tests: { id: string; name: string }[] = [];
@@ -60,6 +62,7 @@ export class ArticleEditComponent implements OnInit {
       next: a => {
         this.name = a.name;
         this.content = a.content ?? '';
+        this.format = a.format === 'MARKDOWN' ? 'MARKDOWN' : 'HTML';
         this.published = a.published;
         this.relatedTestId = a.relatedTestId ?? '';
         this.loading = false;
@@ -70,6 +73,40 @@ export class ArticleEditComponent implements OnInit {
 
   touched() {
     this.saved = false;
+  }
+
+  setFormat(format: 'HTML' | 'MARKDOWN') {
+    if (format === this.format) return;
+    this.format = format;
+    // The text is kept as it is; the rich editor is rebuilt for HTML and fills itself from it.
+    if (format === 'MARKDOWN') this.quill = null;
+    this.touched();
+  }
+
+  /** Markdown mode: upload an image and put ![](url) where the cursor is. */
+  insertMarkdownImage(textarea: HTMLTextAreaElement) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const at = textarea.selectionStart ?? this.content.length;
+      this.uploading = true;
+      this.articleService.uploadImage(this.articleId, file).subscribe({
+        next: url => {
+          this.uploading = false;
+          const snippet = `![](${url})`;
+          this.content = this.content.slice(0, at) + snippet + this.content.slice(at);
+          this.touched();
+        },
+        error: err => {
+          this.uploading = false;
+          this.error = err?.error?.message || 'image';
+        }
+      });
+    };
+    input.click();
   }
 
   onEditorCreated(quill: any) {
@@ -115,6 +152,7 @@ export class ArticleEditComponent implements OnInit {
     this.articleService.update(this.articleId, {
       name: this.name.trim(),
       content: this.content,
+      format: this.format,
       published: this.published,
       relatedTestId: this.relatedTestId || null
     }).subscribe({

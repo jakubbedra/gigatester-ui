@@ -1060,3 +1060,27 @@
   max-width: 1100px;
   margin: 0 auto;
 }
+
+/* ── Custom layout ── */
+.layout-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+.layout-toolbar .spacer { flex: 1; }
+.layout-hint-inline, .layout-hint { color: var(--c-888, #888); font-size: 13px; }
+.layout-hint { margin-top: 28px; font-style: italic; }
+.btn-secondary-sm.danger { color: #f87171; }
+.section-tools { display: flex; gap: 4px; }
+.mini { background: transparent; border: 1px solid var(--a-3); color: inherit; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 12px; }
+.mini:disabled { opacity: .35; cursor: default; }
+.mini.danger { color: #f87171; }
+.section-name-input { background: transparent; border: 1px dashed var(--a-3); border-radius: 6px; color: inherit; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 4px 8px; min-width: 240px; }
+.grid.drop-zone { outline: 1px dashed var(--a-3); outline-offset: 6px; border-radius: 12px; min-height: 90px; }
+.default-sections.drop-zone { border-top: 1px dashed var(--a-3); margin-top: 24px; }
+.card.editing { cursor: grab; }
+.card-unplace { position: absolute; top: 8px; right: 8px; background: transparent; border: none; color: #f87171; cursor: pointer; font-size: 14px; }
+.folder-card .card-icon { font-size: 34px; }
+.folder-card.open { border-color: var(--c-7b6df5); }
+.folder-count { font-size: 12px; opacity: .6; margin-top: 2px; }
+.folder-name-input { background: transparent; border: 1px dashed var(--a-3); border-radius: 6px; color: inherit; text-align: center; font-weight: 600; padding: 3px 6px; width: 85%; }
+.folder-panel { grid-column: 1 / -1; border: 1px solid var(--a-3); border-radius: 14px; padding: 14px 16px 18px; background: rgba(123, 109, 245, 0.04); }
+.folder-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 600; opacity: .85; }
+.layout-add .card-body { gap: 10px; }
+.layout-select { background: var(--bg-2, #1e1e24); color: inherit; border: 1px solid var(--a-3); border-radius: 8px; padding: 6px 8px; max-width: 90%; }

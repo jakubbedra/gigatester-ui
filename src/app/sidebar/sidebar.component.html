@@ -3,10 +3,15 @@
     <img *ngIf="avatarUrl" [src]="avatarUrl" class="avatar" alt="User Avatar" (click)="goToAccount()" />
     <div *ngIf="!avatarUrl" class="avatar avatar-initial" (click)="goToAccount()">{{ avatarInitial }}</div>
     <h3>{{ displayName }}</h3>
-    <div class="streak-display">
+    <div class="streak-display" [class.pending]="!streakDoneToday"
+         [title]="(streakDoneToday ? 'SIDEBAR.STREAK_DONE' : (currentStreak > 0 ? 'SIDEBAR.STREAK_PENDING' : 'SIDEBAR.STREAK_START')) | translate">
       <span class="streak-fire">🔥</span>
       <span class="streak-count">{{ currentStreak }}</span>
       <span class="streak-label">{{ 'SIDEBAR.STREAK' | translate }}</span>
+      <span class="streak-check" *ngIf="streakDoneToday && currentStreak > 0">✓</span>
+    </div>
+    <div class="streak-pending-hint" *ngIf="!streakDoneToday">
+      {{ (currentStreak > 0 ? 'SIDEBAR.STREAK_PENDING' : 'SIDEBAR.STREAK_START') | translate }}
     </div>
   </div>
 
@@ -91,10 +96,10 @@
         <ul class="submenu" *ngIf="year.expanded">
           <li *ngFor="let subject of year.subjects">
             <div class="menu-row">
-              <span class="menu-title subject"
-                    [class.expanded]="subject.expanded"
-                    (click)="toggleSubject(subject)">
-                {{ subject.name }} {{ subject.expanded ? '▾' : '▸' }}
+              <span class="menu-title subject" [class.expanded]="subject.expanded">
+                <button type="button" class="subject-caret" (click)="toggleSubject(subject)">{{ subject.expanded ? '▾' : '▸' }}</button>
+                <a class="subject-link" [routerLink]="['/subjects', subject.id]" routerLinkActive="active"
+                   [title]="'SIDEBAR.OPEN_SUBJECT' | translate" (click)="subject.expanded = true">{{ subject.name }}</a>
               </span>
               <div class="context-wrapper" *ngIf="isModerator">
                 <button class="ctx-btn" (click)="toggleMenu($event, 'subject-' + subject.id)">···</button>

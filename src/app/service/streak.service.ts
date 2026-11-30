@@ -10,6 +10,10 @@ export interface StreakResponse {
   currentStreak: number;
   longestStreak: number;
   lastActivityDate: string | null;
+  /** Some activity already counted today (server date). */
+  activeToday?: boolean;
+  /** False once a day was missed: the stored count is stale and the streak is really 0. */
+  streakAlive?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
