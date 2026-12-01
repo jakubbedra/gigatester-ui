@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { forkJoin, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CrosswordService } from '../../service/crossword.service';
 import { TagService } from '../../service/tag.service';
@@ -365,6 +367,102 @@ export class CrosswordEditComponent implements OnInit {
 
   cancelBulkDelete() {
     this.confirmBulkDelete = false;
+  }
+
+  // ── Show / import JSON ──
+
+  showJson = false;
+  jsonText = '';
+  jsonCopied = false;
+
+  showImport = false;
+  importText = '';
+  importError = '';
+  importing = false;
+  importedCount = 0;
+
+  /** Terms as portable JSON: tags are written as keys, ids are left out. */
+  openJson() {
+    this.jsonText = JSON.stringify(this.terms.map(t => ({
+      term: t.term,
+      clue: t.clue,
+      clueType: t.clueType,
+      tags: (t.tags ?? []).map(tag => tag.key)
+    })), null, 2);
+    this.jsonCopied = false;
+    this.showJson = true;
+  }
+
+  copyJson() {
+    navigator.clipboard.writeText(this.jsonText).then(() => {
+      this.jsonCopied = true;
+      setTimeout(() => { this.jsonCopied = false; }, 2000);
+    }).catch(() => {});
+  }
+
+  openImport() {
+    this.importText = '';
+    this.importError = '';
+    this.importedCount = 0;
+    this.showImport = true;
+  }
+
+  importJson() {
+    if (this.importing) return;
+    this.importError = '';
+    this.importedCount = 0;
+    let parsed: any;
+    try {
+      parsed = JSON.parse(this.importText);
+    } catch (e: any) {
+      this.importError = 'Invalid JSON: ' + (e?.message ?? 'could not parse the text.');
+      return;
+    }
+    if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.terms)) parsed = parsed.terms;
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      this.importError = 'Expected a non-empty JSON array of terms, e.g. [ { "term": "...", "clue": "..." } ].';
+      return;
+    }
+    for (let i = 0; i < parsed.length; i++) {
+      const t = parsed[i];
+      if (!t || typeof t.term !== 'string' || !t.term.trim() || typeof t.clue !== 'string') {
+        this.importError = `#${i + 1}: every item needs a "term" and a "clue" (text).`;
+        return;
+      }
+    }
+
+    // Resolve tag keys to tags, creating the ones that do not exist yet.
+    const keyOf = (x: any): string => (typeof x === 'string' ? x : x?.key ?? '').toString().trim();
+    const wanted = new Set<string>();
+    parsed.forEach((t: any) => (Array.isArray(t.tags) ? t.tags : []).forEach((x: any) => { if (keyOf(x)) wanted.add(keyOf(x)); }));
+    const byKey = new Map(this.allTags.map(t => [t.key.toLowerCase(), t]));
+    const missing = [...wanted].filter(k => !byKey.has(k.toLowerCase()));
+
+    this.importing = true;
+    const created$ = missing.length
+      ? forkJoin(missing.map(k => this.tagService.createTag({ key: k }).pipe(map(id => ({ id, key: k } as TagResponse)))))
+      : of([] as TagResponse[]);
+    created$.subscribe({
+      next: created => {
+        created.forEach(t => { this.allTags.push(t); byKey.set(t.key.toLowerCase(), t); });
+        const rows: TermRow[] = parsed.map((t: any) => ({
+          id: '',
+          term: t.term.trim(),
+          clue: t.clue,
+          clueType: t.clueType === 'URL' ? 'URL' : 'TEXT',
+          tags: (Array.isArray(t.tags) ? t.tags : [])
+            .map((x: any) => byKey.get(keyOf(x).toLowerCase()))
+            .filter((x: TagResponse | undefined): x is TagResponse => !!x)
+        } as TermRow));
+        this.terms = [...rows, ...this.terms];
+        this.currentPage = 0;
+        this.importedCount = rows.length;
+        this.importing = false;
+        this.showImport = false;
+        this.persist();
+      },
+      error: () => { this.importing = false; this.importError = 'Could not create the missing tags.'; }
+    });
   }
 
   back() {

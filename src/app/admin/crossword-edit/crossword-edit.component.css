@@ -924,3 +924,19 @@
     justify-content: flex-end;
   }
 }
+
+/* ── Show / import JSON ── */
+.btn-json { background: transparent; border: 1px solid var(--a-3); color: var(--c-9b8ff5); border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn-json:hover:not(:disabled) { background: var(--a-12); }
+.btn-json:disabled { opacity: .4; cursor: default; }
+.json-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+.json-modal { background: var(--c-181818, #181818); border: 1px solid var(--a-2); border-radius: 16px; padding: 22px; width: min(760px, 100%); max-height: 90vh; display: flex; flex-direction: column; gap: 12px; }
+.json-head { display: flex; justify-content: space-between; align-items: center; }
+.json-head h2 { margin: 0; font-size: 18px; }
+.btn-close { background: transparent; border: none; color: inherit; cursor: pointer; font-size: 16px; }
+.json-hint { margin: 0; font-size: 13px; opacity: .65; line-height: 1.5; }
+.json-view, .json-textarea { margin: 0; padding: 14px; background: var(--c-141414, #141414); border: 1px solid var(--c-3a3a3a, #3a3a3a); border-radius: 12px; font-family: Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12.5px; line-height: 1.5; color: var(--c-cfcfcf, #cfcfcf); }
+.json-view { white-space: pre-wrap; word-break: break-word; overflow-y: auto; max-height: 55vh; }
+.json-textarea { width: 100%; box-sizing: border-box; white-space: pre; overflow-x: auto; resize: vertical; }
+.json-error { margin: 0; font-size: 13px; color: var(--c-f05050, #f05050); }
+.json-actions { display: flex; justify-content: flex-end; gap: 10px; }

@@ -96,6 +96,8 @@
           <button class="btn-ghost-sm" (click)="cancelBulkDelete()">{{ 'CROSSWORD_EDIT.CANCEL' | translate }}</button>
         </ng-container>
       </ng-container>
+      <button class="btn-json" (click)="openJson()" [disabled]="terms.length === 0">{{ '{ }' }} {{ 'CROSSWORD_EDIT.SHOW_JSON' | translate }}</button>
+      <button class="btn-json" (click)="openImport()">⬆ {{ 'CROSSWORD_EDIT.IMPORT_JSON' | translate }}</button>
       <button class="btn-add-term" (click)="addTerm()">+ {{ 'CROSSWORD_EDIT.ADD_TERM' | translate }}</button>
     </div>
   </div>
@@ -217,3 +219,40 @@
 <ng-template #loader>
   <div class="loader">{{ 'CROSSWORD_EDIT.LOADING' | translate }}</div>
 </ng-template>
+
+<!-- Show JSON -->
+<div class="json-overlay" *ngIf="showJson" (click)="showJson = false">
+  <div class="json-modal" (click)="$event.stopPropagation()">
+    <div class="json-head">
+      <h2>{{ 'CROSSWORD_EDIT.SHOW_JSON' | translate }}</h2>
+      <button class="btn-close" (click)="showJson = false">✕</button>
+    </div>
+    <pre class="json-view">{{ jsonText }}</pre>
+    <div class="json-actions">
+      <button class="btn-ghost-sm" (click)="copyJson()">{{ (jsonCopied ? 'CROSSWORD_EDIT.COPIED' : 'CROSSWORD_EDIT.COPY') | translate }}</button>
+      <button class="btn-add-term" (click)="showJson = false">{{ 'CROSSWORD_EDIT.CLOSE' | translate }}</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import JSON -->
+<div class="json-overlay" *ngIf="showImport" (click)="showImport = false">
+  <div class="json-modal" (click)="$event.stopPropagation()">
+    <div class="json-head">
+      <h2>{{ 'CROSSWORD_EDIT.IMPORT_JSON' | translate }}</h2>
+      <button class="btn-close" (click)="showImport = false">✕</button>
+    </div>
+    <p class="json-hint">{{ 'CROSSWORD_EDIT.IMPORT_HINT' | translate }}</p>
+    <textarea class="json-textarea" rows="14" [(ngModel)]="importText"
+              placeholder='[
+  { "term": "TYLOZY", "clue": "...", "clueType": "TEXT", "tags": ["anatomia-roslin"] }
+]'></textarea>
+    <p class="json-error" *ngIf="importError">⚠ {{ importError }}</p>
+    <div class="json-actions">
+      <button class="btn-ghost-sm" (click)="showImport = false">{{ 'CROSSWORD_EDIT.CANCEL' | translate }}</button>
+      <button class="btn-add-term" (click)="importJson()" [disabled]="importing || !importText.trim()">
+        {{ importing ? '…' : ('CROSSWORD_EDIT.IMPORT_BTN' | translate) }}
+      </button>
+    </div>
+  </div>
+</div>

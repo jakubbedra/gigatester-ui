@@ -528,7 +528,14 @@
     "THIS_TERM": "to hasło",
     "TERM_PLACEHOLDER": "np. PARYŻ",
     "CLUE_PLACEHOLDER": "Wskazówka — obsługuje $LaTeX$",
-    "PER_PAGE": "Na stronę:"
+    "PER_PAGE": "Na stronę:",
+    "SHOW_JSON": "Pokaż JSON",
+    "IMPORT_JSON": "Importuj JSON",
+    "COPY": "Kopiuj",
+    "COPIED": "Skopiowano!",
+    "CLOSE": "Zamknij",
+    "IMPORT_BTN": "Importuj",
+    "IMPORT_HINT": "Wklej tablicę JSON z hasłami. Każde wymaga pól \"term\" i \"clue\"; \"clueType\" (TEXT lub URL) i \"tags\" (nazwy tagów, brakujące zostaną utworzone) są opcjonalne. Zaimportowane hasła trafią na górę listy i zostaną zapisane."
   },
   "USERS": {
     "TITLE": "Użytkownicy",

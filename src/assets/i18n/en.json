@@ -528,7 +528,14 @@
     "THIS_TERM": "this term",
     "TERM_PLACEHOLDER": "e.g. PARIS",
     "CLUE_PLACEHOLDER": "Clue / hint — supports $LaTeX$",
-    "PER_PAGE": "Per page:"
+    "PER_PAGE": "Per page:",
+    "SHOW_JSON": "Show JSON",
+    "IMPORT_JSON": "Import JSON",
+    "COPY": "Copy",
+    "COPIED": "Copied!",
+    "CLOSE": "Close",
+    "IMPORT_BTN": "Import",
+    "IMPORT_HINT": "Paste a JSON array of terms. Each needs \"term\" and \"clue\"; \"clueType\" (TEXT or URL) and \"tags\" (tag names, created if missing) are optional. Imported terms are added to the top and saved."
   },
   "USERS": {
     "TITLE": "Users",
